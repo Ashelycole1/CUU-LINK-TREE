@@ -14,6 +14,10 @@ const host = (import.meta.env.VITE_POSTHOG_HOST as string | undefined)?.trim() |
 if (key) {
   posthog.init(key, {
     api_host: host,
+    // The site is a single-page app: react-router changes the URL without
+    // reloading, so count each history change as a page view, not only
+    // the first load.
+    capture_pageview: "history_change",
     // Session replay stays off (plan §6). The mobile allowance is small,
     // and recording people's screens is not something to switch on
     // without asking first.
