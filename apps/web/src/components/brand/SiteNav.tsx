@@ -5,7 +5,13 @@ import { ThemeToggle } from "../ui";
 import { YoursNav } from "../yours/YoursButtons";
 import { Logo } from "./Logo";
 
-/** The top bar on Event Tree's own public pages (landing, Community, Saved, Updates): logo, links, Saved and Updates, theme, account. */
+/**
+ * The top bar on Event Tree's own public pages (landing, Community, Saved,
+ * Updates): logo, links, Saved and Updates, theme, account. On phones it
+ * keeps to one row: the wordmark and extra links go, button labels get
+ * shorter, and on the narrowest screens the theme toggle goes too (the
+ * site still follows the phone's light or dark setting).
+ */
 export function SiteNav({ children }: { children?: ReactNode }) {
   const { user } = useAuth();
   return (
@@ -17,10 +23,13 @@ export function SiteNav({ children }: { children?: ReactNode }) {
       </div>
       <div className="site-nav-actions">
         <YoursNav />
-        <ThemeToggle />
+        <span className="site-nav-theme">
+          <ThemeToggle />
+        </span>
         {user ? (
           <Link className="btn btn-primary" to="/admin">
-            Open dashboard
+            <span className="nav-long">Open dashboard</span>
+            <span className="nav-short">Dashboard</span>
           </Link>
         ) : (
           <>
@@ -28,7 +37,8 @@ export function SiteNav({ children }: { children?: ReactNode }) {
               Log in
             </Link>
             <Link className="btn btn-primary" to="/signup">
-              Sign up free
+              <span className="nav-long">Sign up free</span>
+              <span className="nav-short">Sign up</span>
             </Link>
           </>
         )}

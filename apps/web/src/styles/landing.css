@@ -12,7 +12,33 @@
 .site-nav-links { display: flex; gap: 22px; }
 .site-nav-links a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; font-weight: 600; font-size: 15px; color: var(--text-muted); transition: color var(--dur-fast) ease; }
 .site-nav-links a:hover { color: var(--text); }
-.site-nav-actions { margin-left: auto; display: flex; gap: 8px; }
+.site-nav-actions { margin-left: auto; display: flex; align-items: center; gap: 8px; min-width: 0; }
+.site-nav-theme { display: contents; }
+.site-nav .nav-short { display: none; }
+.site-nav .btn { white-space: nowrap; }
+
+/* Phones: one row that always fits. Only the Community link stays, then
+   the wordmark and Log in go, labels shorten, and on the narrowest screens
+   the theme toggle goes (the site still follows the phone's setting). */
+@media (max-width: 900px) {
+  .site-nav { gap: 12px; padding: 0 16px; }
+  .site-nav-links { gap: 0; }
+  .site-nav-links a:not([href="/explore"]) { display: none; }
+}
+@media (max-width: 600px) {
+  .site-nav { gap: 8px; padding: 0 12px; }
+  .site-nav .logo span { display: none; }
+  .site-nav-links a { font-size: 14px; }
+  .site-nav-actions { gap: 0; }
+  .site-nav-actions .icon-btn { width: 40px; height: 40px; }
+  .site-nav-actions .btn-ghost { display: none; }
+  .site-nav-actions .btn { min-height: 40px; padding: 0 12px; margin-left: 4px; font-size: 14px; }
+  .site-nav .nav-long { display: none; }
+  .site-nav .nav-short { display: inline; }
+}
+@media (max-width: 359px) {
+  .site-nav-theme { display: none; }
+}
 
 .hero {
   display: grid; grid-template-columns: 1.15fr 0.85fr; align-items: center; gap: 48px;
@@ -90,8 +116,6 @@
 .site-footer p { margin: 0; }
 
 @media (max-width: 900px) {
-  .site-nav { gap: 12px; padding: 0 16px; }
-  .site-nav-links { display: none; }
   .hero { grid-template-columns: 1fr; padding: 40px 16px 56px; gap: 40px; }
   .band { grid-template-columns: 1fr; gap: 32px; padding: 56px 16px; }
   .band-plum .band-copy, .band-paper .band-copy { order: 0; }
@@ -102,8 +126,6 @@
   .site-footer { padding: 28px 16px; }
 }
 @media (max-width: 480px) {
-  .site-nav-actions .btn-ghost { display: none; }
-  .site-nav-actions .btn { min-height: 40px; padding: 0 16px; }
   .claim .btn { width: 100%; }
   .claim-field { flex-basis: 100%; }
   .phone { width: 272px; }
@@ -250,7 +272,6 @@
   .lp-section, .lp-split { padding-top: 72px; padding-bottom: 72px; }
   .lp-stats-head, .lp-stats-row { grid-template-columns: 20px minmax(0, 1fr) 56px 44px; padding: 0 8px; gap: 8px; }
   .lp-stats-head { grid-template-columns: minmax(0, 1fr) 56px 44px; padding-left: 36px; }
-  .site-nav-links { display: none; }
 }
 
 /* Keep the claim field and its button on one line where there is room. */

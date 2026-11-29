@@ -21,7 +21,17 @@
 }
 .ep-back:hover { background: var(--wash-strong); }
 .ep-back span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 40cqi; }
-.ep-nav-actions { display: flex; gap: 4px; }
+.ep-nav-actions { display: flex; flex: none; gap: 4px; }
+.ep-back { min-width: 0; }
+/* Phones: the host's avatar stays as the way back; their name makes room
+   for Saved and Updates. */
+@media (max-width: 520px) {
+  .ep-nav { gap: 4px; }
+  .ep-nav-actions { gap: 0; }
+  .ep-nav-actions .icon-btn { width: 40px; height: 40px; }
+  .ep-back { padding-right: 6px; }
+  .ep-back span:last-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
 
 /* Hero: the poster is the cover; the title is set big in the host's font. */
 .ep-hero {

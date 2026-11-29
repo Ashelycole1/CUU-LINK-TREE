@@ -72,20 +72,6 @@
   .cm-cat { display: none; }
 }
 
-/* Phones: the top bar keeps only the Community link, so it is always one tap away. */
-@media (max-width: 900px) {
-  .site-nav .site-nav-links { display: flex; gap: 0; }
-  .site-nav .site-nav-links a:not([href="/explore"]) { display: none; }
-}
-@media (max-width: 600px) {
-  .site-nav .logo { white-space: nowrap; }
-  .site-nav-actions .btn-ghost { display: none; }
-  .site-nav-actions .btn { min-height: 40px; padding: 0 14px; }
-}
-@media (max-width: 400px) {
-  .site-nav .logo span { display: none; }
-}
-
 .cm-live {
   position: absolute; right: 10px; bottom: 10px; display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px;
   border-radius: var(--radius-pill); background: var(--accent); color: var(--on-accent); font-size: 12px; font-weight: 800;
