@@ -1,6 +1,8 @@
 import type { ComponentType, SVGProps } from "react";
 import {
   Archive,
+  Download,
+  Smartphone,
   ArrowLeft,
   CalendarDays,
   Church,
@@ -105,6 +107,8 @@ const LUCIDE = {
   sun: Sun,
   wrench: Wrench,
   users: Users,
+  download: Download,
+  smartphone: Smartphone,
 } satisfies Record<string, Svg>;
 
 /**

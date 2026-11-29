@@ -6,7 +6,7 @@ import { SiteNav } from "../components/brand/SiteNav";
 import { EventFeed } from "../components/community/EventFeed";
 import { useShowcase } from "../lib/useShowcase";
 import { CoverArt, Icon, Stars } from "../components/ui";
-import { PUBLIC_HOST } from "../lib/config";
+import { ANDROID_APK_URL, PUBLIC_HOST } from "../lib/config";
 
 /** Photo tiles for the "afterwards" stage: flat colour stand-ins for guest photos. */
 const PHOTO_TONES = ["#5b3a8c", "#2f5d50", "#8c4a2f", "#2f4a8c"];
@@ -33,6 +33,7 @@ export function Landing() {
       </a>
       <SiteNav>
         <a href="#how">How it works</a>
+        <a href="#app">Android app</a>
         {pages.length > 0 && <a href="#examples">Pages</a>}
       </SiteNav>
 
@@ -183,6 +184,53 @@ export function Landing() {
             </div>
           ))}
         </div>
+      </section>
+
+      <section id="app" className="lp-section lp-split lp-app" aria-labelledby="app-title">
+        <div className="lp-split-copy">
+          <p className="lp-app-tag">
+            <Icon name="smartphone" size={16} /> Android preview
+          </p>
+          <h2 id="app-title">Try the Android app</h2>
+          <p>
+            Browse events, save the ones you want and get a reminder before they start. Hosts can run their page from the
+            phone too. It's an early test build, so expect rough edges.
+          </p>
+          <a className="btn btn-primary" href={ANDROID_APK_URL} download>
+            <Icon name="download" size={18} /> Download for Android
+          </a>
+          <p className="lp-note">Android 7 or newer. iPhone isn't ready yet.</p>
+        </div>
+        <ol className="lp-app-steps">
+          <li>
+            <span className="lp-stage-n">1</span>
+            <div>
+              <b>Download on your phone</b>
+              <span>Open this page on the Android phone and tap Download. The file is called event-tree.apk.</span>
+            </div>
+          </li>
+          <li>
+            <span className="lp-stage-n">2</span>
+            <div>
+              <b>Allow the install</b>
+              <span>
+                Open the file. If Android asks, let your browser install unknown apps. It's a test build, so it doesn't come
+                from the Play Store.
+              </span>
+            </div>
+          </li>
+          <li>
+            <span className="lp-stage-n">3</span>
+            <div>
+              <b>Open Event Tree</b>
+              <span>Log in with the same account you use here. Your page and events are already there.</span>
+            </div>
+          </li>
+          <li className="lp-app-update">
+            <Icon name="alert" size={18} />
+            <span>Updating from an older test build? Uninstall it first, or Android may say "App not installed".</span>
+          </li>
+        </ol>
       </section>
 
       {pages.length > 0 && (

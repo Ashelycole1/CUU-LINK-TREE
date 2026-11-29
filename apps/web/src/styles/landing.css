@@ -203,6 +203,18 @@
 .lp-stats-row:nth-child(2) .lp-stats-title i { background: var(--accent); }
 .lp-stats-row > span:last-child { color: var(--text-muted); }
 
+/* Android app download */
+.lp-split-copy .lp-app-tag { display: inline-flex; align-items: center; gap: 8px; margin: 0 0 16px; padding: 6px 12px; border-radius: var(--radius-pill); background: var(--surface); color: var(--text); font-size: 14px; font-weight: 700; }
+.lp-app .lp-split-copy .btn { margin-top: 28px; }
+.lp-split-copy .lp-note { margin-top: 12px; font-size: 14px; color: var(--text-subtle); }
+.lp-app-steps { list-style: none; margin: 0; padding: 8px; display: flex; flex-direction: column; gap: 4px; border-radius: var(--radius-lg); background: var(--bg-elevated); border: 1px solid var(--border); }
+.lp-app-steps > li { display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 16px; align-items: start; padding: 16px; border-radius: var(--radius-sm); }
+.lp-app-steps > li div { display: flex; flex-direction: column; gap: 4px; }
+.lp-app-steps b { font-size: 17px; font-weight: 800; }
+.lp-app-steps span:not(.lp-stage-n) { color: var(--text-muted); font-size: 15px; line-height: 1.45; }
+.lp-app-steps .lp-app-update { grid-template-columns: 18px minmax(0, 1fr); gap: 12px; margin-top: 4px; border-top: 1px solid var(--border); border-radius: 0; color: var(--text-muted); }
+.lp-app-update svg { margin-top: 2px; color: var(--accent); }
+
 /* Examples shelf */
 /* Every registered page: compact rows, avatar then name and what's next. */
 .lp-totals { margin: 8px 0 0; color: var(--text-muted); font-size: 15px; }

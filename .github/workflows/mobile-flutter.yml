@@ -72,3 +72,66 @@ jobs:
           name: event-tree-debug-apk
           path: apps/mobile_flutter/build/app/outputs/flutter-apk/app-debug.apk
           retention-days: 7
+
+  # The APK the website's "Download for Android" button serves. On every
+  # push to main that passes the checks above, build a universal release
+  # APK (universal so 32-bit phones install it too) pointed at the live
+  # API, and replace event-tree.apk on the `android-preview` release.
+  # It is signed with the runner's throwaway debug key, so each build has a
+  # new signature and testers uninstall the old one before updating.
+  android-preview:
+    needs: check
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    env:
+      LIVE_URL: https://eventlink.ashelycole.dev
+      LIVE_HOST: eventlink.ashelycole.dev
+    defaults:
+      run:
+        working-directory: apps/mobile_flutter
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Read the pinned Flutter version
+        id: fvm
+        run: echo "flutter=$(jq -r .flutter .fvmrc)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ steps.fvm.outputs.flutter }}
+          cache: true
+
+      - name: Install packages
+        run: flutter pub get --enforce-lockfile
+
+      - name: Generate models
+        run: dart run build_runner build
+
+      - name: Build release APK
+        run: >-
+          flutter build apk --release
+          --dart-define=API_BASE_URL=$LIVE_URL
+          --android-project-arg=appLinkHost=$LIVE_HOST
+
+      - name: Publish to the android-preview release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp build/app/outputs/flutter-apk/app-release.apk event-tree.apk
+          notes="Test build of the Event Tree Android app from ${GITHUB_SHA::7}, built $(date -u '+%Y-%m-%d %H:%M UTC'). Talks to $LIVE_URL. Uninstall any older test build before installing."
+          if gh release view android-preview >/dev/null 2>&1; then
+            gh release edit android-preview --notes "$notes"
+          else
+            gh release create android-preview --prerelease --target "$GITHUB_SHA" \
+              --title "Android preview" --notes "$notes"
+          fi
+          gh release upload android-preview event-tree.apk --clobber
