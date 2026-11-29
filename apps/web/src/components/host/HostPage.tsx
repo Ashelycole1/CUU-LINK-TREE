@@ -6,6 +6,7 @@ import { dayNumber, headerTint, monthShort, startsIn, whenLine } from "../../lib
 import { FONT_STACKS } from "../../theme/appearance";
 import { CircleAction, CoverArt, Icon, IconButton, Stars, ThemeToggle, useToast } from "../ui";
 import { SocialIcon } from "../tree/SocialIcon";
+import { FollowButton } from "../yours/YoursButtons";
 
 interface Props {
   tree: TreeDTO;
@@ -67,6 +68,15 @@ export function HostPage({ tree, onOpen, preview = false }: Props) {
               {tree.upcoming.length} upcoming, {tree.past.length} past
             </span>
           </p>
+          {!preview && (
+            <div className="host-follow">
+              <FollowButton
+                username={profile.username}
+                name={profile.displayName}
+                knownIds={[...tree.upcoming, ...tree.past].map((e) => e.id)}
+              />
+            </div>
+          )}
         </div>
       </header>
 

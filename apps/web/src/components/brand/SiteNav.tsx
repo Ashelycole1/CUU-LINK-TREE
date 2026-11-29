@@ -2,9 +2,10 @@ import type { ReactNode } from "react";
 import { Link, NavLink } from "react-router-dom";
 import { useAuth } from "../../auth/AuthContext";
 import { ThemeToggle } from "../ui";
+import { YoursNav } from "../yours/YoursButtons";
 import { Logo } from "./Logo";
 
-/** The top bar on Event Tree's own public pages (landing, Community): logo, links, theme, account. */
+/** The top bar on Event Tree's own public pages (landing, Community, Saved, Updates): logo, links, Saved and Updates, theme, account. */
 export function SiteNav({ children }: { children?: ReactNode }) {
   const { user } = useAuth();
   return (
@@ -15,6 +16,7 @@ export function SiteNav({ children }: { children?: ReactNode }) {
         {children}
       </div>
       <div className="site-nav-actions">
+        <YoursNav />
         <ThemeToggle />
         {user ? (
           <Link className="btn btn-primary" to="/admin">

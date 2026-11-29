@@ -14,6 +14,8 @@ import { CoverArt, IconButton, Stars, ThemeToggle, useToast } from "../../compon
 import { Icon, LINK_ICONS } from "../../components/ui/Icon";
 import { PageSkeleton } from "../../components/ui/PageSkeleton";
 import { NotFoundPage } from "../NotFoundPage";
+import { FollowButton, SaveButton, YoursNav } from "../../components/yours/YoursButtons";
+import { countReview } from "../../lib/yours";
 import { posthog } from "../../lib/posthog";
 import { ANALYTICS_EVENTS } from "../../lib/analyticsEvents";
 
@@ -102,6 +104,7 @@ export function PublicEventPage() {
         </div>
       )}
       <div className="ep-links">
+        {e.status !== "past" && <SaveButton event={e} username={username} className="ep-link ep-save" />}
         {links.map((l) => (
           <a
             key={l.url + l.label}
@@ -213,6 +216,7 @@ export function PublicEventPage() {
             eventId={e.id}
             onAdded={(review) => {
               reviews.set([review, ...(reviews.data ?? [])]);
+              countReview();
               event.reload();
               toast("Review posted", { tone: "success" });
             }}
@@ -243,6 +247,7 @@ export function PublicEventPage() {
           <span>{profile.displayName}</span>
         </Link>
         <div className="ep-nav-actions">
+          <YoursNav />
           <ThemeToggle />
           <IconButton icon="share" label="Share this event" onClick={share} />
         </div>
@@ -289,11 +294,19 @@ export function PublicEventPage() {
           <aside className="ep-aside">{actions}</aside>
         </div>
 
-        {more.length > 0 && (
-          <section className="ep-more" aria-labelledby="ep-more">
-            <h2 id="ep-more" className="ep-h2">
-              More from {profile.displayName}
-            </h2>
+        <section className="ep-more" aria-labelledby="ep-more">
+            <div className="ep-more-head">
+              <h2 id="ep-more" className="ep-h2">
+                {more.length > 0 ? `More from ${profile.displayName}` : `Follow ${profile.displayName}`}
+              </h2>
+              <FollowButton
+                username={username}
+                name={profile.displayName}
+                compact
+                knownIds={[...page.data.upcoming, ...page.data.past].map((x) => x.id)}
+              />
+            </div>
+            {more.length > 0 && (
             <ul className="ep-more-list">
               {more.map((x) => (
                 <li key={x.id}>
@@ -308,8 +321,8 @@ export function PublicEventPage() {
                 </li>
               ))}
             </ul>
+            )}
           </section>
-        )}
 
         <footer className="host-foot">
           <Link to="/">Make a page like this on Event Tree</Link>

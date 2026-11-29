@@ -11,6 +11,8 @@ import { NotFoundPage } from "./pages/NotFoundPage";
 import { CommunityPage } from "./pages/public/CommunityPage";
 import { PublicEventPage } from "./pages/public/PublicEventPage";
 import { PublicPage } from "./pages/public/PublicPage";
+import { SavedPage } from "./pages/yours/SavedPage";
+import { UpdatesPage } from "./pages/yours/UpdatesPage";
 
 /**
  * Marketing and auth pages, the host dashboard under /admin, and every
@@ -35,6 +37,9 @@ export function App() {
         <Route path="analytics" element={<AnalyticsAdmin />} />
       </Route>
       <Route path="/explore" element={<CommunityPage />} />
+      {/* Same paths as the app; "app" is a reserved username, so no page can take them. */}
+      <Route path="/app/saved" element={<SavedPage />} />
+      <Route path="/app/updates" element={<UpdatesPage />} />
       <Route path="/:username" element={<PublicPage />} />
       <Route path="/:username/:slug" element={<PublicEventPage />} />
       <Route path="*" element={<NotFoundPage />} />

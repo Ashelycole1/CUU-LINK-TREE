@@ -1,3 +1,4 @@
+import { countPhoto } from "../../lib/yours";
 import { useRef, useState, type FormEvent } from "react";
 import { ApiError, type EventDTO, type ImageLinkDTO } from "@event-tree/api-client";
 import { api } from "../../lib/api";
@@ -37,6 +38,7 @@ export function ImageGallery({ event, onUpdated }: Props) {
       const image = await compressImage(file, IMAGE_SIZES.photo);
       onUpdated(await api.uploadEventPhoto(event.id, image, image.type || file.type, caption));
       posthog.capture(ANALYTICS_EVENTS.photoUploaded);
+      countPhoto();
       setFile(null);
       setCaption("");
       if (picker.current) picker.current.value = "";

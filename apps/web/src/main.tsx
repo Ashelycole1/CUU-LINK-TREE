@@ -17,6 +17,7 @@ import "./styles/host.css";
 import "./styles/shell.css";
 import "./styles/event.css";
 import "./styles/community.css";
+import "./styles/yours.css";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

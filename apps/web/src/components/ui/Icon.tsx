@@ -1,6 +1,16 @@
 import type { ComponentType, SVGProps } from "react";
 import {
+  AlarmClock,
   Archive,
+  Award,
+  Bell,
+  BellDot,
+  Bookmark,
+  BookmarkCheck,
+  CalendarClock,
+  Sparkles,
+  UserCheck,
+  UserPlus,
   Download,
   Smartphone,
   ArrowLeft,
@@ -109,6 +119,16 @@ const LUCIDE = {
   users: Users,
   download: Download,
   smartphone: Smartphone,
+  bell: Bell,
+  bellDot: BellDot,
+  bookmark: Bookmark,
+  bookmarkCheck: BookmarkCheck,
+  userPlus: UserPlus,
+  userCheck: UserCheck,
+  sparkles: Sparkles,
+  alarm: AlarmClock,
+  calendarClock: CalendarClock,
+  award: Award,
 } satisfies Record<string, Svg>;
 
 /**

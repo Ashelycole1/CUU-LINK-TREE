@@ -1,11 +1,14 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import type { CommunityEventDTO } from "@event-tree/api-client";
 import { SiteNav } from "../../components/brand/SiteNav";
 import { CommunityCard } from "../../components/community/CommunityCard";
+import { ForYou } from "../../components/yours/ForYou";
+import { HostRow } from "../../components/yours/HostRow";
 import { Chip, Icon, categoryIcon } from "../../components/ui";
 import { api } from "../../lib/api";
 import { useResource } from "../../lib/useResource";
+import { catchUp } from "../../lib/yours";
 
 const WEEK = 7 * 86_400_000;
 
@@ -30,6 +33,13 @@ export function CommunityPage() {
   const [params, setParams] = useSearchParams();
   const [q, setQ] = useState("");
   const category = params.get("category") ?? "";
+  const filtered = Boolean(category || q.trim());
+
+  // The web's stand-in for the app's background check: new events from
+  // followed hosts and moved saved events become Updates.
+  useEffect(() => {
+    if (data.data) catchUp(data.data.events);
+  }, [data.data]);
 
   const total = data.data?.events.length ?? 0;
   const shown = useMemo(() => {
@@ -74,6 +84,7 @@ export function CommunityPage() {
       </div>
 
       <main className="cm-body">
+        {data.data && !filtered && <ForYou feed={data.data.events} />}
         {data.loading && !data.data && (
           <div className="cm-grid" aria-hidden="true">
             {Array.from({ length: 8 }, (_, i) => (
@@ -125,6 +136,8 @@ export function CommunityPage() {
             </ul>
           </section>
         ))}
+
+        {data.data && !filtered && <HostRow pages={data.data.pages} feed={data.data.events} />}
       </main>
     </div>
   );

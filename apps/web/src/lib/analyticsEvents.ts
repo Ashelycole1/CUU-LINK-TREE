@@ -16,11 +16,11 @@ export const ANALYTICS_EVENTS = {
   eventOpened: "event_opened",
   /** One of an event's links was followed. Properties: `link_kind`, `event_status`. */
   eventLinkClicked: "event_link_clicked",
-  /** An event was saved for later. Property: `event_status`. App only, for now. */
+  /** An event was saved for later. Property: `event_status`. */
   eventSaved: "event_saved",
   /** Reminders were scheduled for a saved event. Property: `lead_hours`. App only. */
   reminderScheduled: "reminder_scheduled",
-  /** A host was followed. App only. */
+  /** A host was followed. */
   hostFollowed: "host_followed",
   /** A review was left. Property: `rating`. Never the words. */
   reviewAdded: "review_added",
