@@ -69,16 +69,16 @@ class _AddressCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.lg),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: context.colors.surface,
         borderRadius: BorderRadius.circular(AppRadii.lg),
-        border: Border.all(color: AppColors.border),
+        border: Border.all(color: context.colors.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
             'Your link',
-            style: AppType.caption.copyWith(color: AppColors.textMuted),
+            style: AppType.caption.copyWith(color: context.colors.textMuted),
           ),
           const SizedBox(height: AppSpacing.xs),
           SelectableText(shown, style: AppType.title),
@@ -155,7 +155,7 @@ class _Count extends StatelessWidget {
     child: Container(
       padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
-        color: AppColors.surfaceRaised,
+        color: context.colors.surfaceRaised,
         borderRadius: BorderRadius.circular(AppRadii.md),
       ),
       child: Column(
@@ -164,7 +164,7 @@ class _Count extends StatelessWidget {
           Text('$value', style: AppType.heading),
           Text(
             label,
-            style: AppType.caption.copyWith(color: AppColors.textMuted),
+            style: AppType.caption.copyWith(color: context.colors.textMuted),
           ),
         ],
       ),

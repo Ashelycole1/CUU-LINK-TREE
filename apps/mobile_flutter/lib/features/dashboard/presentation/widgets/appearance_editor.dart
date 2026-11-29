@@ -86,7 +86,7 @@ class _EditorState extends ConsumerState<_Editor> {
           ),
           error: (error, _) => Text(
             ApiError.from(error).message,
-            style: AppType.caption.copyWith(color: AppColors.textMuted),
+            style: AppType.caption.copyWith(color: context.colors.textMuted),
           ),
           data: (presets) => _Themes(
             presets: presets,
@@ -110,7 +110,10 @@ class _EditorState extends ConsumerState<_Editor> {
         ),
         if (_error != null) ...[
           const SizedBox(height: AppSpacing.lg),
-          Text(_error!, style: AppType.body.copyWith(color: AppColors.danger)),
+          Text(
+            _error!,
+            style: AppType.body.copyWith(color: context.colors.danger),
+          ),
         ],
       ],
     );
@@ -178,7 +181,7 @@ class _Avatar extends StatelessWidget {
           child: SafeNetworkImage(
             url: url,
             fallback: ColoredBox(
-              color: AppColors.surfaceRaised,
+              color: context.colors.surfaceRaised,
               child: Center(
                 child: Text(
                   name.isEmpty ? '?' : name.substring(0, 1).toUpperCase(),
@@ -234,13 +237,13 @@ class _Themes extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: parseHexColor(
                       preset.colors.background,
-                      AppColors.surface,
+                      context.colors.surface,
                     ),
                     borderRadius: BorderRadius.circular(AppRadii.lg),
                     border: Border.all(
                       color: preset.id == selected
-                          ? AppColors.text
-                          : AppColors.border,
+                          ? context.colors.text
+                          : context.colors.border,
                       width: preset.id == selected ? 2 : 1,
                     ),
                   ),
@@ -251,7 +254,7 @@ class _Themes extends StatelessWidget {
                       decoration: BoxDecoration(
                         color: parseHexColor(
                           preset.colors.accent,
-                          AppColors.accent,
+                          context.colors.accent,
                         ),
                         shape: BoxShape.circle,
                       ),
@@ -266,7 +269,9 @@ class _Themes extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     textAlign: TextAlign.center,
-                    style: AppType.caption.copyWith(color: AppColors.textMuted),
+                    style: AppType.caption.copyWith(
+                      color: context.colors.textMuted,
+                    ),
                   ),
                 ),
               ],

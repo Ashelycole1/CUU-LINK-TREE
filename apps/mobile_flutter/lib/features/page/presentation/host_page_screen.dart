@@ -57,7 +57,7 @@ class _HostPageScreenState extends ConsumerState<HostPageScreen> {
         ? null
         : PageTheme.fromAppearance(loaded.profile.appearance);
     return Scaffold(
-      backgroundColor: theme?.background ?? AppColors.background,
+      backgroundColor: theme?.background ?? context.colors.background,
       body: Stack(
         children: [
           AsyncView<TreeDto>(

@@ -69,7 +69,7 @@ class _AnalyticsSettingsScreenState
                   : 'We count what gets used — which screens are opened, '
                         'how many events are saved — so the next thing we '
                         'build is the thing students actually need.',
-              style: AppType.body.copyWith(color: AppColors.textMuted),
+              style: AppType.body.copyWith(color: context.colors.textMuted),
             ),
             const SizedBox(height: AppSpacing.xl),
             SwitchListTile.adaptive(
@@ -113,19 +113,19 @@ class _NeverSent extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Padding(
-                padding: EdgeInsets.only(top: 3),
+              Padding(
+                padding: const EdgeInsets.only(top: 3),
                 child: Icon(
                   LucideIcons.x,
                   size: 14,
-                  color: AppColors.textSubtle,
+                  color: context.colors.textSubtle,
                 ),
               ),
               const SizedBox(width: AppSpacing.sm),
               Expanded(
                 child: Text(
                   item,
-                  style: AppType.body.copyWith(color: AppColors.textMuted),
+                  style: AppType.body.copyWith(color: context.colors.textMuted),
                 ),
               ),
             ],

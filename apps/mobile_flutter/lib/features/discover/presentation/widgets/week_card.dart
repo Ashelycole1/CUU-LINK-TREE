@@ -54,10 +54,10 @@ class WeekCard extends StatelessWidget {
                       child: SafeNetworkImage(
                         url: event.coverImage?.url ?? '',
                         fallback: ColoredBox(
-                          color: AppColors.surfaceRaised,
+                          color: context.colors.surfaceRaised,
                           child: Icon(
                             iconForCategory(event.category),
-                            color: AppColors.textSubtle,
+                            color: context.colors.textSubtle,
                             size: 28,
                           ),
                         ),
@@ -90,7 +90,9 @@ class WeekCard extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: AppType.caption.copyWith(
-                    color: live ? AppColors.accent : AppColors.textMuted,
+                    color: live
+                        ? context.colors.accent
+                        : context.colors.textMuted,
                   ),
                 ),
               ],

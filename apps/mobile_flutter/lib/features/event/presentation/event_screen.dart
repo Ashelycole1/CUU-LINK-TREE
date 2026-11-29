@@ -20,6 +20,7 @@ import 'package:event_tree/features/event/presentation/widgets/event_gallery.dar
 import 'package:event_tree/features/event/presentation/widgets/event_hero.dart';
 import 'package:event_tree/features/event/presentation/widgets/event_link_button.dart';
 import 'package:event_tree/features/event/presentation/widgets/review_section.dart';
+import 'package:event_tree/features/page/presentation/widgets/follow_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -80,7 +81,7 @@ class _EventScreenState extends ConsumerState<EventScreen> {
         ? null
         : PageTheme.fromAppearance(appearance);
     return Scaffold(
-      backgroundColor: theme?.background ?? AppColors.background,
+      backgroundColor: theme?.background ?? context.colors.background,
       body: Stack(
         children: [
           AsyncView<EventDto>(
@@ -207,23 +208,54 @@ class _Event extends ConsumerWidget {
   }
 }
 
-/// A quiet link back to the host's whole page.
-class _MoreFromHost extends StatelessWidget {
+/// A quiet link back to the host's whole page, and Follow, so someone
+/// who liked this event can get the next one without hunting for it.
+class _MoreFromHost extends ConsumerWidget {
   const new({required this.username, required this.theme});
 
   final String username;
   final PageTheme theme;
 
   @override
-  Widget build(BuildContext context) => Align(
-    alignment: Alignment.centerLeft,
-    child: TextButton.icon(
-      onPressed: () => unawaited(context.push(AppRoutes.page(username))),
-      icon: Icon(LucideIcons.arrowRight, size: 16, color: theme.text),
-      label: Text(
-        'More from @$username',
-        style: theme.textStyle(size: 15, weight: FontWeight.w600),
-      ),
-    ),
-  );
+  Widget build(BuildContext context, WidgetRef ref) {
+    final following = isHostFollowed(ref.watch(savedProvider), username);
+    return Wrap(
+      spacing: AppSpacing.md,
+      runSpacing: AppSpacing.sm,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        TextButton.icon(
+          onPressed: () => unawaited(context.push(AppRoutes.page(username))),
+          icon: Icon(LucideIcons.arrowRight, size: 16, color: theme.text),
+          label: Text(
+            'More from @$username',
+            style: theme.textStyle(size: 15, weight: FontWeight.w600),
+          ),
+        ),
+        FollowButton(
+          theme: theme,
+          following: following,
+          onToggle: () => unawaited(_toggleFollow(context, ref)),
+        ),
+      ],
+    );
+  }
+
+  Future<void> _toggleFollow(BuildContext context, WidgetRef ref) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final nowFollowing = await ref
+        .read(savedProvider.notifier)
+        .toggleFollow(username);
+    messenger
+      ..clearSnackBars()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(
+            nowFollowing
+                ? "Following @$username. We'll tell you about new events."
+                : 'No longer following @$username.',
+          ),
+        ),
+      );
+  }
 }

@@ -1,31 +1,38 @@
 import 'package:event_tree/core/theme/tokens.dart';
 import 'package:flutter/material.dart';
 
-/// The Spotify-style dark theme for the app's own screens (plan §4).
+/// The app's own theme, dark (Spotify-style, plan §4) or light.
 ///
-/// The colour scheme is written by hand from [AppColors] rather than
-/// generated from a seed, so every surface matches the web exactly.
+/// The colour scheme is written by hand from an [AppPalette] rather than
+/// generated from a seed, so every surface matches the web exactly. A
+/// host's page is styled from their own appearance, in either mode.
 abstract final class AppTheme {
-  /// The only app theme. A host's page is styled from their own appearance.
-  static ThemeData dark() {
-    const scheme = ColorScheme(
-      brightness: Brightness.dark,
-      primary: AppColors.accent,
-      onPrimary: AppColors.onAccent,
-      secondary: AppColors.text,
-      onSecondary: AppColors.background,
-      error: AppColors.danger,
-      onError: AppColors.background,
-      surface: AppColors.background,
-      onSurface: AppColors.text,
-      onSurfaceVariant: AppColors.textMuted,
-      surfaceContainerLowest: AppColors.background,
-      surfaceContainerLow: AppColors.surface,
-      surfaceContainer: AppColors.surface,
-      surfaceContainerHigh: AppColors.surfaceRaised,
-      surfaceContainerHighest: AppColors.surfaceRaised,
-      outline: AppColors.borderStrong,
-      outlineVariant: AppColors.border,
+  /// The dark theme.
+  static ThemeData dark() => from(AppPalette.dark);
+
+  /// The light theme.
+  static ThemeData light() => from(AppPalette.light);
+
+  /// The theme for [p].
+  static ThemeData from(AppPalette p) {
+    final scheme = ColorScheme(
+      brightness: p.brightness,
+      primary: p.accent,
+      onPrimary: p.onAccent,
+      secondary: p.text,
+      onSecondary: p.background,
+      error: p.danger,
+      onError: p.background,
+      surface: p.background,
+      onSurface: p.text,
+      onSurfaceVariant: p.textMuted,
+      surfaceContainerLowest: p.background,
+      surfaceContainerLow: p.surface,
+      surfaceContainer: p.surface,
+      surfaceContainerHigh: p.surfaceRaised,
+      surfaceContainerHighest: p.surfaceRaised,
+      outline: p.borderStrong,
+      outlineVariant: p.border,
     );
 
     const textTheme = TextTheme(
@@ -46,24 +53,18 @@ abstract final class AppTheme {
 
     return ThemeData(
       useMaterial3: true,
-      brightness: Brightness.dark,
+      brightness: p.brightness,
       colorScheme: scheme,
+      extensions: [p],
       fontFamily: AppType.fontFamily,
-      scaffoldBackgroundColor: AppColors.background,
-      canvasColor: AppColors.background,
-      textTheme: textTheme.apply(
-        bodyColor: AppColors.text,
-        displayColor: AppColors.text,
-      ),
-      iconTheme: const IconThemeData(color: AppColors.text, size: 24),
-      dividerTheme: const DividerThemeData(
-        color: AppColors.border,
-        thickness: 1,
-        space: 1,
-      ),
-      appBarTheme: const AppBarTheme(
-        backgroundColor: AppColors.background,
-        foregroundColor: AppColors.text,
+      scaffoldBackgroundColor: p.background,
+      canvasColor: p.background,
+      textTheme: textTheme.apply(bodyColor: p.text, displayColor: p.text),
+      iconTheme: IconThemeData(color: p.text, size: 24),
+      dividerTheme: DividerThemeData(color: p.border, thickness: 1, space: 1),
+      appBarTheme: AppBarTheme(
+        backgroundColor: p.background,
+        foregroundColor: p.text,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         scrolledUnderElevation: 0,
@@ -71,7 +72,7 @@ abstract final class AppTheme {
         titleTextStyle: AppType.title,
       ),
       cardTheme: CardThemeData(
-        color: AppColors.surface,
+        color: p.surface,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         margin: EdgeInsets.zero,
@@ -82,7 +83,7 @@ abstract final class AppTheme {
       // Spotify-style tabs: no pill indicator, white when selected,
       // muted otherwise. The accent is kept for actions.
       navigationBarTheme: NavigationBarThemeData(
-        backgroundColor: AppColors.surface,
+        backgroundColor: p.surface,
         surfaceTintColor: Colors.transparent,
         indicatorColor: Colors.transparent,
         elevation: 0,
@@ -92,15 +93,15 @@ abstract final class AppTheme {
           (states) => IconThemeData(
             size: 24,
             color: states.contains(WidgetState.selected)
-                ? AppColors.text
-                : AppColors.textSubtle,
+                ? p.text
+                : p.textSubtle,
           ),
         ),
         labelTextStyle: WidgetStateProperty.resolveWith(
           (states) => AppType.caption.copyWith(
             color: states.contains(WidgetState.selected)
-                ? AppColors.text
-                : AppColors.textSubtle,
+                ? p.text
+                : p.textSubtle,
             fontWeight: states.contains(WidgetState.selected)
                 ? FontWeight.w700
                 : FontWeight.w500,
@@ -109,8 +110,8 @@ abstract final class AppTheme {
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-          backgroundColor: AppColors.accent,
-          foregroundColor: AppColors.onAccent,
+          backgroundColor: p.accent,
+          foregroundColor: p.onAccent,
           minimumSize: const Size(AppSpacing.touch, AppSpacing.touch),
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
           textStyle: AppType.label.copyWith(fontWeight: FontWeight.w700),
@@ -119,56 +120,52 @@ abstract final class AppTheme {
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          foregroundColor: AppColors.text,
+          foregroundColor: p.text,
           minimumSize: const Size(AppSpacing.touch, AppSpacing.touch),
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
-          side: const BorderSide(color: AppColors.textSubtle),
+          side: BorderSide(color: p.textSubtle),
           textStyle: AppType.label.copyWith(fontWeight: FontWeight.w700),
           shape: pill,
         ),
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
-          foregroundColor: AppColors.text,
+          foregroundColor: p.text,
           minimumSize: const Size(AppSpacing.touch, AppSpacing.touch),
           textStyle: AppType.label,
         ),
       ),
       chipTheme: ChipThemeData(
-        backgroundColor: AppColors.surfaceRaised,
-        selectedColor: AppColors.text,
-        labelStyle: AppType.label.copyWith(color: AppColors.text),
-        secondaryLabelStyle: AppType.label.copyWith(
-          color: AppColors.background,
-        ),
+        backgroundColor: p.surfaceRaised,
+        selectedColor: p.text,
+        labelStyle: AppType.label.copyWith(color: p.text),
+        secondaryLabelStyle: AppType.label.copyWith(color: p.background),
         side: BorderSide.none,
         shape: pill,
         padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: AppColors.surfaceRaised,
-        hintStyle: AppType.body.copyWith(color: AppColors.textSubtle),
+        fillColor: p.surfaceRaised,
+        hintStyle: AppType.body.copyWith(color: p.textSubtle),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppRadii.md),
           borderSide: BorderSide.none,
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppRadii.md),
-          borderSide: const BorderSide(color: AppColors.text),
+          borderSide: BorderSide(color: p.text),
         ),
       ),
       snackBarTheme: SnackBarThemeData(
-        backgroundColor: AppColors.text,
-        contentTextStyle: AppType.body.copyWith(color: AppColors.background),
+        backgroundColor: p.text,
+        contentTextStyle: AppType.body.copyWith(color: p.background),
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppRadii.md),
         ),
       ),
-      progressIndicatorTheme: const ProgressIndicatorThemeData(
-        color: AppColors.text,
-      ),
+      progressIndicatorTheme: ProgressIndicatorThemeData(color: p.text),
     );
   }
 }

@@ -33,4 +33,5 @@ const Map<String, String> _fixed = {
   '/app/verify': 'verify_email',
   '/app/claim': 'claim_username',
   '/app/analytics': 'analytics_settings',
+  '/app/updates': 'updates',
 };

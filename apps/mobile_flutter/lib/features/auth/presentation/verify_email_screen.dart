@@ -101,7 +101,7 @@ class _VerifyEmailScreenState extends ConsumerState<VerifyEmailScreen> {
             padding: const EdgeInsets.only(bottom: AppSpacing.md),
             child: Text(
               note,
-              style: AppType.body.copyWith(color: AppColors.success),
+              style: AppType.body.copyWith(color: context.colors.success),
             ),
           ),
         FilledButton(

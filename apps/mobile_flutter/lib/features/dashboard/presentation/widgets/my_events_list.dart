@@ -93,15 +93,15 @@ class _Row extends ConsumerWidget {
             children: [
               ReorderableDragStartListener(
                 index: index,
-                child: const Padding(
-                  padding: EdgeInsets.symmetric(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
                     horizontal: AppSpacing.sm,
                     vertical: AppSpacing.lg,
                   ),
                   child: Icon(
                     LucideIcons.gripVertical,
                     size: 18,
-                    color: AppColors.textSubtle,
+                    color: context.colors.textSubtle,
                   ),
                 ),
               ),
@@ -123,11 +123,11 @@ class _Row extends ConsumerWidget {
                             child: SafeNetworkImage(
                               url: event.coverImage?.url ?? '',
                               fallback: ColoredBox(
-                                color: AppColors.surfaceRaised,
+                                color: context.colors.surfaceRaised,
                                 child: Icon(
                                   iconForCategory(event.category),
                                   size: 18,
-                                  color: AppColors.textSubtle,
+                                  color: context.colors.textSubtle,
                                 ),
                               ),
                             ),
@@ -150,7 +150,7 @@ class _Row extends ConsumerWidget {
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: AppType.caption.copyWith(
-                                  color: AppColors.textMuted,
+                                  color: context.colors.textMuted,
                                 ),
                               ),
                             ],
@@ -169,7 +169,7 @@ class _Row extends ConsumerWidget {
               IconButton(
                 tooltip: 'Delete',
                 icon: const Icon(LucideIcons.trash2, size: 18),
-                color: AppColors.textMuted,
+                color: context.colors.textMuted,
                 onPressed: () => unawaited(_confirmDelete(context, ref)),
               ),
             ],

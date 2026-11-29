@@ -1,47 +1,145 @@
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
 
-/// Colours for the app's own screens (Discover, Saved, Dashboard, Profile).
+/// Colours for the app's own screens (Discover, Saved, Host, Profile), in
+/// a dark and a light version.
 ///
-/// Mirrors `apps/web/src/styles/tokens.css` (dark), with the surfaces from
-/// plan §4. A host's public page never uses these: it uses the host's own
-/// appearance (see `page_theme.dart`).
-abstract final class AppColors {
+/// Mirrors `apps/web/src/styles/tokens.css`, dark and light, so the app
+/// and the website look the same in either mode. A host's public page
+/// never uses these: it uses the host's own appearance (`page_theme.dart`).
+///
+/// Widgets read the current one with `context.colors`, so a switch
+/// between light and dark repaints everything at once.
+@immutable
+class AppPalette extends ThemeExtension<AppPalette> {
+  /// Creates a palette. The app only uses [dark] and [light].
+  const new({
+    required this.brightness,
+    required this.background,
+    required this.surface,
+    required this.surfaceRaised,
+    required this.border,
+    required this.borderStrong,
+    required this.text,
+    required this.textMuted,
+    required this.textSubtle,
+    required this.accent,
+    required this.accentInk,
+    required this.onAccent,
+    required this.success,
+    required this.danger,
+  });
+
+  /// The Spotify-style dark palette.
+  static const AppPalette dark = AppPalette(
+    brightness: Brightness.dark,
+    background: Color(0xFF121212),
+    surface: Color(0xFF181818),
+    surfaceRaised: Color(0xFF282828),
+    border: Color(0xFF2A2A2A),
+    borderStrong: Color(0xFF3D3D3D),
+    text: Color(0xFFFFFFFF),
+    textMuted: Color(0xFFB3B3B3),
+    textSubtle: Color(0xFF8A8A8A),
+    accent: Color(0xFFFFC72C),
+    accentInk: Color(0xFFFFC72C),
+    onAccent: Color(0xFF121212),
+    success: Color(0xFF3DDC84),
+    danger: Color(0xFFF15E6C),
+  );
+
+  /// The light palette, the website's `[data-theme="light"]`.
+  static const AppPalette light = AppPalette(
+    brightness: Brightness.light,
+    background: Color(0xFFFBFBFA),
+    surface: Color(0xFFFFFFFF),
+    surfaceRaised: Color(0xFFF0F0EE),
+    border: Color(0xFFE6E6E3),
+    borderStrong: Color(0xFFCBCBC7),
+    text: Color(0xFF121212),
+    textMuted: Color(0xFF4F4F4C),
+    textSubtle: Color(0xFF6B6B67),
+    accent: Color(0xFFFFC72C),
+    accentInk: Color(0xFF8A6100),
+    onAccent: Color(0xFF121212),
+    success: Color(0xFF1B8A4F),
+    danger: Color(0xFFC4243F),
+  );
+
+  /// Whether this is the dark or the light palette.
+  final Brightness brightness;
+
   /// The page background.
-  static const Color background = Color(0xFF121212);
+  final Color background;
 
   /// Cards, sheets and the navigation bar.
-  static const Color surface = Color(0xFF181818);
+  final Color surface;
 
   /// Raised elements on a surface: inputs, chips, icon wells, pressed rows.
-  static const Color surfaceRaised = Color(0xFF282828);
+  final Color surfaceRaised;
 
   /// Hairlines between rows and around inputs.
-  static const Color border = Color(0xFF2A2A2A);
+  final Color border;
 
   /// Borders that must stay visible, such as a focused input.
-  static const Color borderStrong = Color(0xFF3D3D3D);
+  final Color borderStrong;
 
   /// Primary text and active icons.
-  static const Color text = Color(0xFFFFFFFF);
+  final Color text;
 
-  /// Secondary text (9.9:1 on [background]).
-  static const Color textMuted = Color(0xFFB3B3B3);
+  /// Secondary text (9.9:1 on dark, 8.1:1 on light).
+  final Color textMuted;
 
-  /// Tertiary text, still AA for small sizes (5.4:1 on [background]).
-  static const Color textSubtle = Color(0xFF8A8A8A);
+  /// Tertiary text, still AA for small sizes on both backgrounds.
+  final Color textSubtle;
 
-  /// The one accent (Event Tree sunflower). Only for primary actions,
+  /// The one accent (Event Tree sunflower), as a fill: primary actions,
   /// the selected state and the live dot.
-  static const Color accent = Color(0xFFFFC72C);
+  final Color accent;
+
+  /// The accent used as text or a thin line. Sunflower is too pale to
+  /// read on the light background, so light mode uses a darker shade.
+  final Color accentInk;
 
   /// Text and icons placed on [accent].
-  static const Color onAccent = Color(0xFF121212);
+  final Color onAccent;
 
   /// Confirmations.
-  static const Color success = Color(0xFF3DDC84);
+  final Color success;
 
   /// Errors and destructive actions.
-  static const Color danger = Color(0xFFF15E6C);
+  final Color danger;
+
+  @override
+  AppPalette copyWith() => this;
+
+  @override
+  AppPalette lerp(AppPalette? other, double t) {
+    if (other == null) return this;
+    Color mix(Color a, Color b) => Color.lerp(a, b, t) ?? b;
+    return AppPalette(
+      brightness: t < 0.5 ? brightness : other.brightness,
+      background: mix(background, other.background),
+      surface: mix(surface, other.surface),
+      surfaceRaised: mix(surfaceRaised, other.surfaceRaised),
+      border: mix(border, other.border),
+      borderStrong: mix(borderStrong, other.borderStrong),
+      text: mix(text, other.text),
+      textMuted: mix(textMuted, other.textMuted),
+      textSubtle: mix(textSubtle, other.textSubtle),
+      accent: mix(accent, other.accent),
+      accentInk: mix(accentInk, other.accentInk),
+      onAccent: mix(onAccent, other.onAccent),
+      success: mix(success, other.success),
+      danger: mix(danger, other.danger),
+    );
+  }
+}
+
+/// `context.colors`: the palette of the theme in use.
+extension AppColorsOf on BuildContext {
+  /// The current palette, dark if the theme somehow has none.
+  AppPalette get colors =>
+      Theme.of(this).extension<AppPalette>() ?? AppPalette.dark;
 }
 
 /// Spacing on a 4 dp grid.

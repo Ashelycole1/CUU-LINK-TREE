@@ -31,6 +31,11 @@ class LocalNotificationService implements NotificationService {
   /// say. Everyone this app is for is in Kampala (plan §5.1).
   static const String fallbackTimeZone = 'Africa/Kampala';
 
+  /// Opens an app path, such as `/gdg/open-mic`, when a notification
+  /// is tapped while the app is running. Set once by `bootstrap`; the
+  /// background isolate leaves it null, since it has no screens.
+  static void Function(String route)? onOpen;
+
   final FlutterLocalNotificationsPlugin _plugin;
   bool _ready = false;
 
@@ -48,9 +53,27 @@ class LocalNotificationService implements NotificationService {
           requestSoundPermission: false,
         ),
       ),
+      onDidReceiveNotificationResponse: (response) {
+        final route = _routeOf(response.payload);
+        if (route != null) onOpen?.call(route);
+      },
     );
     _ready = true;
   }
+
+  /// The path of the notification that launched the app, if one did.
+  Future<String?> launchRoute() async {
+    await initialize();
+    final details = await _plugin.getNotificationAppLaunchDetails();
+    if (details == null || !details.didNotificationLaunchApp) return null;
+    return _routeOf(details.notificationResponse?.payload);
+  }
+
+  /// Only app paths are followed, never a full URL from a payload.
+  static String? _routeOf(String? payload) =>
+      payload != null && payload.startsWith('/') && !payload.startsWith('//')
+      ? payload
+      : null;
 
   @override
   Future<bool> requestPermission() async {

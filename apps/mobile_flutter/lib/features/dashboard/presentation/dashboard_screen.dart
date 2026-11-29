@@ -149,9 +149,9 @@ class _HostHeader extends ConsumerWidget {
             dimension: 48,
             child: SafeNetworkImage(
               url: profile?.avatarUrl ?? '',
-              fallback: const ColoredBox(
-                color: AppColors.surfaceRaised,
-                child: Icon(LucideIcons.user, color: AppColors.textMuted),
+              fallback: ColoredBox(
+                color: context.colors.surfaceRaised,
+                child: Icon(LucideIcons.user, color: context.colors.textMuted),
               ),
             ),
           ),
@@ -163,7 +163,9 @@ class _HostHeader extends ConsumerWidget {
             children: [
               Text(
                 'Hosting',
-                style: AppType.caption.copyWith(color: AppColors.accent),
+                style: AppType.caption.copyWith(
+                  color: context.colors.accentInk,
+                ),
               ),
               Semantics(
                 header: true,
@@ -177,7 +179,7 @@ class _HostHeader extends ConsumerWidget {
               if (name.isNotEmpty)
                 Text(
                   '@$username',
-                  style: AppType.body.copyWith(color: AppColors.textMuted),
+                  style: AppType.body.copyWith(color: context.colors.textMuted),
                 ),
             ],
           ),

@@ -155,9 +155,9 @@ class _Preview extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (icon, colour, text) = switch (available) {
-      true => (LucideIcons.check, AppColors.success, 'is free'),
-      false => (LucideIcons.x, AppColors.danger, 'is taken'),
-      _ => (LucideIcons.link, AppColors.textSubtle, ''),
+      true => (LucideIcons.check, context.colors.success, 'is free'),
+      false => (LucideIcons.x, context.colors.danger, 'is taken'),
+      _ => (LucideIcons.link, context.colors.textSubtle, ''),
     };
     final where = origin.isEmpty ? handle : '$origin/$handle';
     return Row(

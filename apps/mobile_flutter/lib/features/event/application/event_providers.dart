@@ -8,6 +8,7 @@ import 'package:event_tree/core/network/api_error.dart';
 import 'package:event_tree/core/util/links.dart';
 import 'package:event_tree/data/models/event.dart';
 import 'package:event_tree/data/models/review.dart';
+import 'package:event_tree/data/providers/activity.dart';
 import 'package:event_tree/data/providers/public_pages.dart';
 import 'package:event_tree/data/repositories/event_actions_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -66,6 +67,7 @@ Future<void> submitReview(
   await ref
       .read(analyticsProvider)
       .track(AnalyticsEvents.reviewAdded, properties: {'rating': rating});
+  await ref.read(activityTallyProvider.notifier).addReview();
   ref
     ..invalidate(eventReviewsProvider(eventId))
     ..invalidate(pageEventProvider(key));
@@ -89,6 +91,7 @@ Future<void> uploadPhoto(
         caption: caption,
       );
   await ref.read(analyticsProvider).track(AnalyticsEvents.photoUploaded);
+  await ref.read(activityTallyProvider.notifier).addPhoto();
   ref.invalidate(pageEventProvider(key));
 }
 

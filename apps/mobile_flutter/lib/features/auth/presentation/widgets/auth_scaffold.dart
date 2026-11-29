@@ -63,7 +63,7 @@ class AuthScaffold extends StatelessWidget {
             const SizedBox(height: AppSpacing.sm),
             Text(
               subtitle,
-              style: AppType.body.copyWith(color: AppColors.textMuted),
+              style: AppType.body.copyWith(color: context.colors.textMuted),
             ),
             const SizedBox(height: AppSpacing.xl),
             ...children,
@@ -91,19 +91,19 @@ class AuthErrorNote extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Padding(
-            padding: EdgeInsets.only(top: 2),
+          Padding(
+            padding: const EdgeInsets.only(top: 2),
             child: Icon(
               LucideIcons.circleAlert,
               size: 16,
-              color: AppColors.danger,
+              color: context.colors.danger,
             ),
           ),
           const SizedBox(width: AppSpacing.sm),
           Expanded(
             child: Text(
               message,
-              style: AppType.body.copyWith(color: AppColors.danger),
+              style: AppType.body.copyWith(color: context.colors.danger),
             ),
           ),
         ],

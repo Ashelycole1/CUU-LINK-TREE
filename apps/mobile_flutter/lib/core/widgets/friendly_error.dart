@@ -13,23 +13,23 @@ class FriendlyError extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Directionality(
+    return Directionality(
       textDirection: TextDirection.ltr,
       child: ColoredBox(
-        color: AppColors.background,
+        color: context.colors.background,
         child: Center(
           child: Padding(
-            padding: EdgeInsets.all(AppSpacing.xl),
+            padding: const EdgeInsets.all(AppSpacing.xl),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 Icon(
                   LucideIcons.triangleAlert,
-                  color: AppColors.textMuted,
+                  color: context.colors.textMuted,
                   size: 32,
                   semanticLabel: 'Error',
                 ),
-                SizedBox(height: AppSpacing.md),
+                const SizedBox(height: AppSpacing.md),
                 Text(
                   'Something went wrong here',
                   textAlign: TextAlign.center,
@@ -37,17 +37,17 @@ class FriendlyError extends StatelessWidget {
                     fontFamily: AppType.fontFamily,
                     fontSize: 16,
                     fontWeight: FontWeight.w700,
-                    color: AppColors.text,
+                    color: context.colors.text,
                   ),
                 ),
-                SizedBox(height: AppSpacing.xs),
+                const SizedBox(height: AppSpacing.xs),
                 Text(
                   'Go back and try again.',
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontFamily: AppType.fontFamily,
                     fontSize: 14,
-                    color: AppColors.textMuted,
+                    color: context.colors.textMuted,
                   ),
                 ),
               ],

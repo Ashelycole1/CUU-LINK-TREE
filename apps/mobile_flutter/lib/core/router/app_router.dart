@@ -14,6 +14,7 @@ import 'package:event_tree/features/settings/presentation/analytics_settings_scr
 import 'package:event_tree/features/settings/presentation/profile_screen.dart';
 import 'package:event_tree/features/shell/presentation/app_shell.dart';
 import 'package:event_tree/features/shell/presentation/not_found_screen.dart';
+import 'package:event_tree/features/updates/presentation/updates_screen.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -59,6 +60,9 @@ abstract final class AppRoutes {
 
   /// The analytics opt-out (app only).
   static const String analyticsSettings = '/app/analytics';
+
+  /// The Updates inbox, opened from the bell on Discover (app only).
+  static const String updates = '/app/updates';
 
   /// A host's public page.
   static String page(String username) => '/${Uri.encodeComponent(username)}';
@@ -150,6 +154,10 @@ GoRouter buildAppRouter({
       GoRoute(
         path: AppRoutes.analyticsSettings,
         builder: (context, state) => const AnalyticsSettingsScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.updates,
+        builder: (context, state) => const UpdatesScreen(),
       ),
       GoRoute(
         path: '/:username',

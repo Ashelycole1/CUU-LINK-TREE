@@ -107,10 +107,10 @@ class EmptyState extends StatelessWidget {
               width: AppSpacing.touch,
               height: AppSpacing.touch,
               decoration: BoxDecoration(
-                color: AppColors.surfaceRaised,
+                color: context.colors.surfaceRaised,
                 borderRadius: BorderRadius.circular(AppRadii.md),
               ),
-              child: Icon(icon, color: AppColors.textMuted),
+              child: Icon(icon, color: context.colors.textMuted),
             ),
             const SizedBox(height: AppSpacing.lg),
             Text(heading, style: AppType.title, textAlign: TextAlign.center),
@@ -118,7 +118,7 @@ class EmptyState extends StatelessWidget {
             Text(
               message,
               textAlign: TextAlign.center,
-              style: AppType.body.copyWith(color: AppColors.textMuted),
+              style: AppType.body.copyWith(color: context.colors.textMuted),
             ),
             if (action != null) ...[
               const SizedBox(height: AppSpacing.lg),

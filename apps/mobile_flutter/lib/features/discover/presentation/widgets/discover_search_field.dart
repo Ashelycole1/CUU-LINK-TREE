@@ -66,10 +66,10 @@ class _DiscoverSearchFieldState extends State<DiscoverSearchField> {
       style: AppType.body,
       decoration: InputDecoration(
         hintText: 'Find an event',
-        prefixIcon: const Icon(
+        prefixIcon: Icon(
           LucideIcons.search,
           size: 20,
-          color: AppColors.textSubtle,
+          color: context.colors.textSubtle,
         ),
         suffixIcon: _controller.text.isEmpty
             ? null

@@ -1,6 +1,7 @@
 import 'package:event_tree/core/analytics/analytics_observer.dart';
 import 'package:event_tree/core/analytics/posthog_analytics.dart';
 import 'package:event_tree/core/router/app_router.dart';
+import 'package:event_tree/features/updates/application/updates_providers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -41,7 +42,7 @@ class AppShell extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return Scaffold(
-      body: navigationShell,
+      body: _RefreshOnResume(child: navigationShell),
       bottomNavigationBar: NavigationBar(
         selectedIndex: navigationShell.currentIndex,
         onDestinationSelected: (index) => _select(ref, index),
@@ -66,4 +67,39 @@ class AppShell extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// Re-reads the Updates inbox and the "For you" strip whenever the app
+/// comes back to the front: the background sync may have found new
+/// events, and a countdown may have turned into "Live now".
+class _RefreshOnResume extends ConsumerStatefulWidget {
+  const new({required this.child});
+
+  final Widget child;
+
+  @override
+  ConsumerState<_RefreshOnResume> createState() => _RefreshOnResumeState();
+}
+
+class _RefreshOnResumeState extends ConsumerState<_RefreshOnResume> {
+  late final AppLifecycleListener _listener;
+
+  @override
+  void initState() {
+    super.initState();
+    _listener = AppLifecycleListener(onResume: _refresh);
+  }
+
+  void _refresh() => ref
+    ..invalidate(updatesProvider)
+    ..invalidate(todayProvider);
+
+  @override
+  void dispose() {
+    _listener.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }

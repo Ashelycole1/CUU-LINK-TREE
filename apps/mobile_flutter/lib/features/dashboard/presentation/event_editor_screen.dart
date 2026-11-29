@@ -125,7 +125,7 @@ class _EventEditorScreenState extends ConsumerState<EventEditorScreen> {
                 padding: const EdgeInsets.only(bottom: AppSpacing.md),
                 child: Text(
                   _error!,
-                  style: AppType.body.copyWith(color: AppColors.danger),
+                  style: AppType.body.copyWith(color: context.colors.danger),
                 ),
               ),
             FilledButton(
@@ -257,11 +257,11 @@ class _Cover extends StatelessWidget {
           child: SafeNetworkImage(
             url: url,
             fallback: ColoredBox(
-              color: AppColors.surfaceRaised,
+              color: context.colors.surfaceRaised,
               child: Icon(
                 iconForCategory(category),
                 size: 32,
-                color: AppColors.textSubtle,
+                color: context.colors.textSubtle,
               ),
             ),
           ),
@@ -306,7 +306,10 @@ class _Field extends StatelessWidget {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: AppType.label.copyWith(color: AppColors.textMuted)),
+        Text(
+          label,
+          style: AppType.label.copyWith(color: context.colors.textMuted),
+        ),
         const SizedBox(height: AppSpacing.sm),
         TextField(
           controller: controller,
@@ -333,7 +336,7 @@ class _CategoryPicker extends StatelessWidget {
     children: [
       Text(
         'Category',
-        style: AppType.label.copyWith(color: AppColors.textMuted),
+        style: AppType.label.copyWith(color: context.colors.textMuted),
       ),
       const SizedBox(height: AppSpacing.sm),
       Wrap(
@@ -369,7 +372,7 @@ class _WhenRow extends StatelessWidget {
           width: 64,
           child: Text(
             label,
-            style: AppType.label.copyWith(color: AppColors.textMuted),
+            style: AppType.label.copyWith(color: context.colors.textMuted),
           ),
         ),
         Expanded(

@@ -20,7 +20,7 @@ class StatusBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final live = status == EventStatus.live;
     final text = label ?? status.label;
-    final foreground = live ? AppColors.accent : AppColors.textMuted;
+    final foreground = live ? context.colors.accent : context.colors.textMuted;
     return Semantics(
       label: 'Status: $text',
       excludeSemantics: true,
@@ -30,7 +30,7 @@ class StatusBadge extends StatelessWidget {
           vertical: AppSpacing.xs,
         ),
         decoration: BoxDecoration(
-          color: AppColors.surfaceRaised,
+          color: context.colors.surfaceRaised,
           borderRadius: BorderRadius.circular(AppRadii.pill),
         ),
         child: Row(
@@ -40,8 +40,8 @@ class StatusBadge extends StatelessWidget {
               Container(
                 width: 8,
                 height: 8,
-                decoration: const BoxDecoration(
-                  color: AppColors.accent,
+                decoration: BoxDecoration(
+                  color: context.colors.accent,
                   shape: BoxShape.circle,
                 ),
               ),

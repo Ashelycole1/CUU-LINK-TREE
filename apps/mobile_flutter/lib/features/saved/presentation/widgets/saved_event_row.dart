@@ -50,10 +50,10 @@ class SavedEventRow extends StatelessWidget {
                   child: SafeNetworkImage(
                     url: event.coverUrl,
                     fallback: ColoredBox(
-                      color: AppColors.surfaceRaised,
+                      color: context.colors.surfaceRaised,
                       child: Icon(
                         iconForCategory(event.category),
-                        color: AppColors.textSubtle,
+                        color: context.colors.textSubtle,
                         size: 22,
                       ),
                     ),
@@ -78,13 +78,13 @@ class SavedEventRow extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: AppType.caption.copyWith(
-                        color: AppColors.textMuted,
+                        color: context.colors.textMuted,
                       ),
                     ),
                     Text(
                       '@${event.username}',
                       style: AppType.caption.copyWith(
-                        color: AppColors.textSubtle,
+                        color: context.colors.textSubtle,
                       ),
                     ),
                   ],
@@ -94,7 +94,7 @@ class SavedEventRow extends StatelessWidget {
                 onPressed: onRemove,
                 tooltip: 'Remove from saved',
                 icon: const Icon(LucideIcons.bookmarkX, size: 20),
-                color: AppColors.textMuted,
+                color: context.colors.textMuted,
               ),
             ],
           ),

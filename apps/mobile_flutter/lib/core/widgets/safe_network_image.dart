@@ -45,7 +45,7 @@ class SafeNetworkImage extends StatelessWidget {
     final resolved = resolveMediaUrl(url);
     // Without an absolute address there is nothing to fetch: a relative
     // path in a build with no API_BASE_URL would only throw.
-    if (!resolved.startsWith('http')) return _fallback();
+    if (!resolved.startsWith('http')) return _fallback(context);
     return CachedNetworkImage(
       imageUrl: resolved,
       fit: fit,
@@ -53,7 +53,7 @@ class SafeNetworkImage extends StatelessWidget {
       height: height,
       fadeInDuration: AppMotion.fast,
       placeholder: (context, _) => _Block(width: width, height: height),
-      errorWidget: (context, _, _) => _fallback(),
+      errorWidget: (context, _, _) => _fallback(context),
       imageBuilder: (context, provider) => Semantics(
         label: semanticLabel,
         image: true,
@@ -63,14 +63,14 @@ class SafeNetworkImage extends StatelessWidget {
     );
   }
 
-  Widget _fallback() =>
+  Widget _fallback(BuildContext context) =>
       fallback ??
       _Block(
         width: width,
         height: height,
-        child: const Icon(
+        child: Icon(
           Icons.image_not_supported_outlined,
-          color: AppColors.textSubtle,
+          color: context.colors.textSubtle,
           size: 20,
         ),
       );
@@ -87,7 +87,7 @@ class _Block extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ColoredBox(
-      color: AppColors.surfaceRaised,
+      color: context.colors.surfaceRaised,
       child: SizedBox(
         width: width,
         height: height,

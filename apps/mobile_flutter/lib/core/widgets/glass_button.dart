@@ -32,8 +32,8 @@ class GlassButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = this.theme;
-    final foreground = theme?.text ?? AppColors.text;
-    final background = theme?.glass ?? AppColors.surfaceRaised;
+    final foreground = theme?.text ?? context.colors.text;
+    final background = theme?.glass ?? context.colors.surfaceRaised;
     return Tooltip(
       message: label,
       child: Semantics(

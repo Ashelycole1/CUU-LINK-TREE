@@ -48,7 +48,7 @@ class SettingsTile extends StatelessWidget {
           children: [
             Padding(
               padding: const EdgeInsets.only(top: 2),
-              child: Icon(icon, size: 20, color: AppColors.textMuted),
+              child: Icon(icon, size: 20, color: context.colors.textMuted),
             ),
             const SizedBox(width: AppSpacing.md),
             Expanded(
@@ -60,7 +60,7 @@ class SettingsTile extends StatelessWidget {
                   Text(
                     subtitle,
                     style: AppType.caption.copyWith(
-                      color: AppColors.textMuted,
+                      color: context.colors.textMuted,
                       height: 1.4,
                     ),
                   ),
@@ -73,12 +73,12 @@ class SettingsTile extends StatelessWidget {
                 child: trailing,
               )
             else if (tappable)
-              const Padding(
-                padding: EdgeInsets.only(left: AppSpacing.md, top: 2),
+              Padding(
+                padding: const EdgeInsets.only(left: AppSpacing.md, top: 2),
                 child: Icon(
                   LucideIcons.chevronRight,
                   size: 18,
-                  color: AppColors.textSubtle,
+                  color: context.colors.textSubtle,
                 ),
               ),
           ],

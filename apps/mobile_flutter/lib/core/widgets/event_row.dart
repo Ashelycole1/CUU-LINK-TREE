@@ -64,10 +64,10 @@ class EventRow extends StatelessWidget {
                   child: SafeNetworkImage(
                     url: event.coverImage?.url ?? '',
                     fallback: ColoredBox(
-                      color: AppColors.surfaceRaised,
+                      color: context.colors.surfaceRaised,
                       child: Icon(
                         iconForCategory(event.category),
-                        color: AppColors.textSubtle,
+                        color: context.colors.textSubtle,
                         size: 24,
                       ),
                     ),
@@ -103,7 +103,7 @@ class EventRow extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: AppType.caption.copyWith(
-                        color: AppColors.textMuted,
+                        color: context.colors.textMuted,
                       ),
                     ),
                     const SizedBox(height: AppSpacing.xs + 2),
@@ -137,7 +137,7 @@ class _HostLine extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final style = AppType.caption.copyWith(color: AppColors.textSubtle);
+    final style = AppType.caption.copyWith(color: context.colors.textSubtle);
     return Row(
       children: [
         if (username.isNotEmpty) ...[
@@ -147,7 +147,7 @@ class _HostLine extends StatelessWidget {
               height: 16,
               child: SafeNetworkImage(
                 url: avatarUrl,
-                fallback: const ColoredBox(color: AppColors.surfaceRaised),
+                fallback: ColoredBox(color: context.colors.surfaceRaised),
               ),
             ),
           ),
@@ -162,7 +162,11 @@ class _HostLine extends StatelessWidget {
           ),
         ],
         const Spacer(),
-        Icon(iconForCategory(category), size: 14, color: AppColors.textSubtle),
+        Icon(
+          iconForCategory(category),
+          size: 14,
+          color: context.colors.textSubtle,
+        ),
         const SizedBox(width: AppSpacing.xs),
         Text(normalizeCategory(category), style: style),
       ],

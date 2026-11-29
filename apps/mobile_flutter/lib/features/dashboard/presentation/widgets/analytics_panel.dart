@@ -73,7 +73,7 @@ class AnalyticsPanel extends ConsumerWidget {
             Text(
               'Nothing yet for this stretch. Share your page link and '
               'these fill in.',
-              style: AppType.body.copyWith(color: AppColors.textMuted),
+              style: AppType.body.copyWith(color: context.colors.textMuted),
             ),
           ],
         ],
@@ -124,7 +124,7 @@ class _Stat extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(icon, size: 16, color: AppColors.textSubtle),
+              Icon(icon, size: 16, color: context.colors.textSubtle),
               const SizedBox(height: AppSpacing.sm),
               FittedBox(
                 child: Text(
@@ -134,7 +134,9 @@ class _Stat extends StatelessWidget {
               ),
               Text(
                 label,
-                style: AppType.caption.copyWith(color: AppColors.textMuted),
+                style: AppType.caption.copyWith(
+                  color: context.colors.textMuted,
+                ),
               ),
             ],
           ),
@@ -173,7 +175,7 @@ class _Chart extends StatelessWidget {
                       Container(
                         height: (day.views / busiest * 110).clamp(2, 110),
                         decoration: BoxDecoration(
-                          color: AppColors.surfaceRaised,
+                          color: context.colors.surfaceRaised,
                           borderRadius: BorderRadius.circular(2),
                         ),
                         child: Align(
@@ -181,7 +183,7 @@ class _Chart extends StatelessWidget {
                           child: Container(
                             height: (day.clicks / busiest * 110).clamp(0, 110),
                             decoration: BoxDecoration(
-                              color: AppColors.accent,
+                              color: context.colors.accent,
                               borderRadius: BorderRadius.circular(2),
                             ),
                           ),
@@ -192,7 +194,7 @@ class _Chart extends StatelessWidget {
                         _dayLabel(day.date),
                         style: AppType.caption.copyWith(
                           fontSize: 9,
-                          color: AppColors.textSubtle,
+                          color: context.colors.textSubtle,
                         ),
                       ),
                     ],
@@ -234,7 +236,7 @@ class _TopEvent extends StatelessWidget {
         const SizedBox(width: AppSpacing.md),
         Text(
           '${event.clicks}',
-          style: AppType.title.copyWith(color: AppColors.accent),
+          style: AppType.title.copyWith(color: context.colors.accentInk),
         ),
       ],
     ),

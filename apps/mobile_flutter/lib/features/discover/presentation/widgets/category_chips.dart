@@ -74,12 +74,12 @@ class _Chip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final icon = this.icon;
-    final foreground = chosen ? AppColors.background : AppColors.text;
+    final foreground = chosen ? context.colors.background : context.colors.text;
     return Semantics(
       button: true,
       selected: chosen,
       child: Material(
-        color: chosen ? AppColors.text : AppColors.surfaceRaised,
+        color: chosen ? context.colors.text : context.colors.surfaceRaised,
         borderRadius: BorderRadius.circular(AppRadii.pill),
         child: InkWell(
           onTap: onTap,

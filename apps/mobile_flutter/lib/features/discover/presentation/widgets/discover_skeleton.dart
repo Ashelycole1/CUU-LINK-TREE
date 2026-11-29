@@ -41,7 +41,7 @@ class _Shimmer extends StatelessWidget {
     height: height,
     width: width,
     decoration: BoxDecoration(
-      color: AppColors.surface,
+      color: context.colors.surface,
       borderRadius: BorderRadius.circular(AppRadii.md),
     ),
   );

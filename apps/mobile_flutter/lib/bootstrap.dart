@@ -6,7 +6,10 @@ import 'package:event_tree/core/analytics/analytics.dart';
 import 'package:event_tree/core/analytics/analytics_events.dart';
 import 'package:event_tree/core/analytics/posthog_analytics.dart';
 import 'package:event_tree/core/notifications/background_sync.dart';
+import 'package:event_tree/core/notifications/local_notification_service.dart';
+import 'package:event_tree/core/router/app_router.dart';
 import 'package:event_tree/core/widgets/friendly_error.dart';
+import 'package:event_tree/features/updates/application/updates_providers.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -42,7 +45,8 @@ Future<void> bootstrap() async {
       ),
     );
     unawaited(startAnalytics(container));
-    unawaited(startBackgroundWork());
+    unawaited(startNotificationTaps(container));
+    unawaited(startBackgroundWork(container));
   }, reportError);
 }
 
@@ -71,7 +75,7 @@ Future<void> startAnalytics(ProviderContainer container) async {
 /// (plan §5.2). Neither plugin exists on the web, so both are skipped
 /// there, and nothing here is allowed to stop the app starting.
 @visibleForTesting
-Future<void> startBackgroundWork() async {
+Future<void> startBackgroundWork([ProviderContainer? container]) async {
   if (kIsWeb) return;
   try {
     await registerBackgroundSync();
@@ -80,6 +84,30 @@ Future<void> startBackgroundWork() async {
   }
   try {
     await runFollowSync();
+    // The sync may have added updates; show them on the bell.
+    container?.invalidate(updatesProvider);
+  } on Exception catch (error, stack) {
+    reportError(error, stack);
+  }
+}
+
+/// Makes a tapped notification open its event, whether the app was
+/// running or the tap launched it, and marks that update read.
+@visibleForTesting
+Future<void> startNotificationTaps(ProviderContainer container) async {
+  if (kIsWeb) return;
+  void open(String route) {
+    unawaited(container.read(updatesProvider.notifier).markLinkRead(route));
+    unawaited(container.read(appRouterProvider).push(route));
+  }
+
+  LocalNotificationService.onOpen = open;
+  try {
+    final route = await LocalNotificationService().launchRoute();
+    if (route == null) return;
+    // Wait for the first frame, so the router has a screen to push onto.
+    await WidgetsBinding.instance.endOfFrame;
+    open(route);
   } on Exception catch (error, stack) {
     reportError(error, stack);
   }

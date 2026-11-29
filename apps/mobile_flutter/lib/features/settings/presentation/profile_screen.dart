@@ -1,9 +1,11 @@
 import 'dart:async';
 
 import 'package:event_tree/core/router/app_router.dart';
+import 'package:event_tree/core/theme/theme_mode.dart';
 import 'package:event_tree/core/theme/tokens.dart';
 import 'package:event_tree/core/widgets/async_view.dart';
 import 'package:event_tree/data/providers/auth_providers.dart';
+import 'package:event_tree/features/settings/presentation/widgets/activity_card.dart';
 import 'package:event_tree/features/settings/presentation/widgets/settings_tile.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -44,7 +46,10 @@ class ProfileScreen extends ConsumerWidget {
                 _Account(state: state)
               else
                 const _SignedOut(),
+              const SizedBox(height: AppSpacing.xl),
+              const ActivityCard(),
               const _SectionHeading('Settings'),
+              const _Appearance(),
               const SettingsTile(
                 icon: LucideIcons.bell,
                 title: 'Notifications',
@@ -105,7 +110,9 @@ class _Account extends ConsumerWidget {
                   const SizedBox(height: 2),
                   Text(
                     state.email,
-                    style: AppType.body.copyWith(color: AppColors.textMuted),
+                    style: AppType.body.copyWith(
+                      color: context.colors.textMuted,
+                    ),
                   ),
                   const SizedBox(height: AppSpacing.lg),
                   if (state.needsUsername)
@@ -178,7 +185,7 @@ class _SignedOut extends StatelessWidget {
               'Finding events, saving them and getting reminders needs no '
               'account. Create one only if you want a page of your own to '
               'post events on.',
-              style: AppType.body.copyWith(color: AppColors.textMuted),
+              style: AppType.body.copyWith(color: context.colors.textMuted),
             ),
             const SizedBox(height: AppSpacing.lg),
             Row(
@@ -232,4 +239,51 @@ class _SectionHeading extends StatelessWidget {
     ),
     child: Semantics(header: true, child: Text(text, style: AppType.heading)),
   );
+}
+
+/// Light, dark, or follow the phone.
+class _Appearance extends ConsumerWidget {
+  const new();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final mode = ref.watch(themeModeProvider);
+    return Padding(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.lg,
+        vertical: AppSpacing.sm,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const Text('Appearance', style: AppType.title),
+          const SizedBox(height: AppSpacing.sm),
+          SegmentedButton<ThemeMode>(
+            showSelectedIcon: false,
+            segments: const [
+              ButtonSegment(
+                value: ThemeMode.system,
+                icon: Icon(LucideIcons.sunMoon, size: 16),
+                label: Text('System'),
+              ),
+              ButtonSegment(
+                value: ThemeMode.light,
+                icon: Icon(LucideIcons.sun, size: 16),
+                label: Text('Light'),
+              ),
+              ButtonSegment(
+                value: ThemeMode.dark,
+                icon: Icon(LucideIcons.moon, size: 16),
+                label: Text('Dark'),
+              ),
+            ],
+            selected: {mode},
+            onSelectionChanged: (choice) => unawaited(
+              ref.read(themeModeProvider.notifier).choose(choice.first),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }

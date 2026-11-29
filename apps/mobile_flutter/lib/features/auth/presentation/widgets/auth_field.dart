@@ -66,7 +66,7 @@ class AuthField extends StatelessWidget {
         children: [
           Text(
             label,
-            style: AppType.label.copyWith(color: AppColors.textMuted),
+            style: AppType.label.copyWith(color: context.colors.textMuted),
           ),
           const SizedBox(height: AppSpacing.sm),
           TextField(

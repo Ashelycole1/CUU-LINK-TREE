@@ -3,9 +3,9 @@
 /// There is no push server, so the phone checks for itself: every so
 /// often the OS wakes this task, it asks each followed host for their
 /// upcoming events, and anything it has not seen before becomes a
-/// "New event from @host" notification. The same work runs when the app
-/// opens, so opening it always catches up even if the OS has been
-/// stingy with background time.
+/// "New event from @host" notification and an entry in the Updates
+/// inbox. The same work runs when the app opens, so opening it always
+/// catches up even if the OS has been stingy with background time.
 library;
 
 import 'dart:ui';
@@ -19,6 +19,8 @@ import 'package:event_tree/data/models/event.dart';
 import 'package:event_tree/data/models/saved_event.dart';
 import 'package:event_tree/data/repositories/pages_repository.dart';
 import 'package:event_tree/data/repositories/saved_repository.dart';
+import 'package:event_tree/data/repositories/updates_repository.dart';
+import 'package:event_tree/features/updates/application/engagement.dart';
 import 'package:flutter/foundation.dart';
 import 'package:workmanager/workmanager.dart';
 
@@ -63,22 +65,25 @@ Future<bool> runFollowSync() async {
   if (!Env.hasApiBaseUrl) return true;
   try {
     final saved = await SavedRepository.open();
+    final updates = await UpdatesRepository.open();
+    await updates.reload();
     final notifications = LocalNotificationService();
     await notifications.initialize();
     final pages = PagesRepository(buildApiDio(origin: Env.apiBaseUrl));
-    await _announceNewEvents(saved, pages, notifications);
-    await _refreshReminders(saved, pages, notifications);
+    await _announceNewEvents(saved, updates, pages, notifications);
+    await _refreshReminders(saved, updates, pages, notifications);
   } on Exception catch (error) {
     debugPrint('Background sync gave up: $error');
   }
   return true;
 }
 
-/// One notification per event a followed host has posted since last
-/// time. The first run for a host only records what is there, so
-/// following someone never floods the phone.
+/// One notification and one Updates entry per event a followed host has
+/// posted since last time. The first run for a host only records what
+/// is there, so following someone never floods the phone.
 Future<void> _announceNewEvents(
   SavedRepository saved,
+  UpdatesRepository updates,
   PagesRepository pages,
   NotificationService notifications,
 ) async {
@@ -93,6 +98,15 @@ Future<void> _announceNewEvents(
       if (seen.isNotEmpty) {
         for (final event in events) {
           if (seen.contains(event.id)) continue;
+          await updates.addAll([
+            newEventUpdate(
+              username,
+              event.id,
+              event.slug,
+              event.title,
+              DateTime.now(),
+            ),
+          ]);
           await notifications.showNow(
             id: newEventId(event.id),
             title: 'New event from @$username',
@@ -109,9 +123,10 @@ Future<void> _announceNewEvents(
 }
 
 /// Re-reads each saved event that is still ahead, and re-schedules its
-/// reminders when the host has moved it.
+/// reminders (and adds a "Time changed" update) when the host has moved it.
 Future<void> _refreshReminders(
   SavedRepository saved,
+  UpdatesRepository updates,
   PagesRepository pages,
   NotificationService notifications,
 ) async {
@@ -127,6 +142,9 @@ Future<void> _refreshReminders(
       final updated = fresh.toSaved(event.username);
       await saved.save(updated);
       await notifications.scheduleReminders(updated);
+      if (fresh.startsAt != event.startsAt) {
+        await updates.addAll([movedUpdate(updated, DateTime.now())]);
+      }
     } on ApiError catch (error) {
       // A deleted event stops being worth a reminder.
       if (error.isNotFound) {

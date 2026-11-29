@@ -5,7 +5,7 @@ Follow `../../docs/flutter-mobile-plan.md` (the spec) and `../../docs/flutter-mo
 
 - The plan wins over everything below. Where Flutter's rules suggest something else, the plan's choice
   stands: Riverpod (not `provider`), bundled fonts (never runtime `google_fonts`), Spotify-style dark
-  theme with icons and no emojis, and only the packages listed in plan §2.
+  theme (plus a matching light theme, chosen in Profile) with icons and no emojis, and only the packages listed in plan §2.
 - The repo wins over the plan for endpoints and field names (`packages/api-client`, `packages/core/src/dto.ts`).
 - Run `fvm flutter analyze` (0 issues) and `fvm flutter test` after every change.
 - Work one phase (§10) at a time and update `docs/PROGRESS.md` after each.

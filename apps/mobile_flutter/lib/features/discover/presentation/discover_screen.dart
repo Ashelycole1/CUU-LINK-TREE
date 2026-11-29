@@ -5,12 +5,15 @@ import 'package:event_tree/core/theme/tokens.dart';
 import 'package:event_tree/core/widgets/async_view.dart';
 import 'package:event_tree/core/widgets/event_row.dart';
 import 'package:event_tree/data/models/community.dart';
+import 'package:event_tree/data/providers/saved_providers.dart';
 import 'package:event_tree/features/discover/application/discover_providers.dart';
 import 'package:event_tree/features/discover/presentation/widgets/category_chips.dart';
 import 'package:event_tree/features/discover/presentation/widgets/discover_search_field.dart';
 import 'package:event_tree/features/discover/presentation/widgets/discover_skeleton.dart';
 import 'package:event_tree/features/discover/presentation/widgets/host_rail.dart';
+import 'package:event_tree/features/discover/presentation/widgets/today_strip.dart';
 import 'package:event_tree/features/discover/presentation/widgets/week_card.dart';
+import 'package:event_tree/features/updates/application/updates_providers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -19,8 +22,9 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 /// The Discover tab at `/explore`: upcoming events from every host.
 ///
 /// The app's answer to the web Community page, laid out for a phone:
+/// the bell for Updates, a "For you" strip of saved and followed events,
 /// search and category chips, a "This week" carousel, every upcoming
-/// event as a list, and the hosts themselves at the bottom.
+/// event as a list, and the hosts themselves (with Follow) at the bottom.
 class DiscoverScreen extends ConsumerWidget {
   /// Creates the Discover tab.
   const new({super.key});
@@ -61,6 +65,7 @@ class _Feed extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final notifier = ref.read(discoverFiltersProvider.notifier);
+    final saved = ref.watch(savedProvider).value ?? const SavedState();
     final week = eventsThisWeek(community);
     final hasEvents = community.events.isNotEmpty;
     return ListView(
@@ -72,6 +77,10 @@ class _Feed extends ConsumerWidget {
             child: _Title(),
           ),
         ),
+        if (filters.isEmpty) ...[
+          TodayStrip(hasAnything: !saved.isEmpty),
+          const SizedBox(height: AppSpacing.lg),
+        ],
         _Gutter(
           child: DiscoverSearchField(
             initialText: filters.q,
@@ -110,8 +119,12 @@ class _Feed extends ConsumerWidget {
           const _SectionHeading('Hosts'),
           HostRail(
             pages: community.pages,
+            following: saved.following.toSet(),
             onOpen: (username) =>
                 unawaited(context.push(AppRoutes.page(username))),
+            onToggleFollow: (username) => unawaited(
+              ref.read(savedProvider.notifier).toggleFollow(username),
+            ),
           ),
         ],
       ],
@@ -119,15 +132,43 @@ class _Feed extends ConsumerWidget {
   }
 }
 
-/// The screen title and the site-wide count under it.
+/// The screen title, with the Updates bell beside it.
 class _Title extends StatelessWidget {
   const new();
 
   @override
-  Widget build(BuildContext context) => Semantics(
-    header: true,
-    child: const Text('Discover', style: AppType.display),
+  Widget build(BuildContext context) => Row(
+    children: [
+      Expanded(
+        child: Semantics(
+          header: true,
+          child: const Text('Discover', style: AppType.display),
+        ),
+      ),
+      const _Bell(),
+    ],
   );
+}
+
+/// The bell that opens Updates, with how many are unread.
+class _Bell extends ConsumerWidget {
+  const new();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final unread = ref.watch(unreadUpdatesProvider);
+    return IconButton(
+      tooltip: unread == 0 ? 'Updates' : 'Updates, $unread new',
+      onPressed: () => unawaited(context.push(AppRoutes.updates)),
+      icon: Badge(
+        isLabelVisible: unread > 0,
+        label: Text(unread > 9 ? '9+' : '$unread'),
+        backgroundColor: context.colors.accent,
+        textColor: context.colors.onAccent,
+        child: Icon(unread > 0 ? LucideIcons.bellDot : LucideIcons.bell),
+      ),
+    );
+  }
 }
 
 /// A section heading with the gutter and spacing above it.

@@ -56,17 +56,19 @@ class PlaceholderView extends StatelessWidget {
                     width: AppSpacing.touch,
                     height: AppSpacing.touch,
                     decoration: BoxDecoration(
-                      color: AppColors.surfaceRaised,
+                      color: context.colors.surfaceRaised,
                       borderRadius: BorderRadius.circular(AppRadii.md),
                     ),
-                    child: Icon(icon, color: AppColors.textMuted),
+                    child: Icon(icon, color: context.colors.textMuted),
                   ),
                   const SizedBox(height: AppSpacing.lg),
                   Text(heading, style: AppType.title),
                   const SizedBox(height: AppSpacing.xs),
                   Text(
                     message,
-                    style: AppType.body.copyWith(color: AppColors.textMuted),
+                    style: AppType.body.copyWith(
+                      color: context.colors.textMuted,
+                    ),
                   ),
                 ],
               ),
@@ -76,7 +78,7 @@ class PlaceholderView extends StatelessWidget {
             const SizedBox(height: AppSpacing.lg),
             Text(
               footer,
-              style: AppType.caption.copyWith(color: AppColors.textSubtle),
+              style: AppType.caption.copyWith(color: context.colors.textSubtle),
             ),
           ],
         ],

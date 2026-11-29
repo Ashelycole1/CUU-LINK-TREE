@@ -123,7 +123,7 @@ apps/mobile_flutter/
 ├── lib/
 │   ├── main.dart                  # calls bootstrap() only
 │   ├── bootstrap.dart             # error zones, PostHog, notifications, timezone, workmanager init
-│   ├── app.dart                   # MaterialApp.router + dark theme
+│   ├── app.dart                   # MaterialApp.router + light/dark themes
 │   ├── core/
 │   │   ├── config/env.dart                    # API_BASE_URL, POSTHOG_KEY, POSTHOG_HOST via --dart-define
 │   │   ├── util/
@@ -147,7 +147,7 @@ apps/mobile_flutter/
 │   │   ├── router/app_router.dart             # routes mirror the web URLs
 │   │   ├── theme/
 │   │   │   ├── tokens.dart                    # colors, spacing, radii, type scale
-│   │   │   ├── app_theme.dart                 # Spotify-style dark ThemeData for app chrome
+│   │   │   ├── app_theme.dart                 # dark (default look) and light ThemeData for app chrome
 │   │   │   └── page_theme.dart                # AppearanceDTO → widget styles for a host's page
 │   │   └── widgets/                           # shared, dumb widgets
 │   │       ├── event_tile.dart                # ticket/pill/outline/shadow variants (a host's page)
@@ -198,6 +198,10 @@ Rules:
 - **App chrome** (nav, Discover, Saved, Dashboard, Settings) uses a **Spotify-style dark** look: background `#121212`,
   surfaces `#181818`/`#282828`, text `#FFFFFF` / muted `#B3B3B3`, one accent (pick from the web brand),
   rounded 8–12 px cards, big bold section headings, horizontal carousels for "This week" and "Popular hosts".
+- **Light theme (owner request, 2026-11-29).** A matching light palette (`AppPalette.light` in `tokens.dart`:
+  background `#FBFBFA`, text `#121212`, the same sunflower accent for fills, and a darker `accentInk` `#8A6100`
+  wherever the accent is text, since `#FFC72C` on white fails contrast). Profile → Appearance picks System, Light or
+  Dark (stored on the phone); System is the default. Widgets read colours from `context.colors`, never constants.
 - **A host's public page** uses the host's own `AppearanceDTO`, like on the web. That is the only place theme colors appear.
 - **No emojis in the UI.** `EventDTO.emoji` is legacy data, so show `category_icon.dart` instead
   (map from `packages/core/src/events/categories.ts`).

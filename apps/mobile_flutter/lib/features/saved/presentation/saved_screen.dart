@@ -146,12 +146,12 @@ class _ReminderNote extends StatelessWidget {
     ),
     child: Row(
       children: [
-        const Icon(LucideIcons.bell, size: 15, color: AppColors.textSubtle),
+        Icon(LucideIcons.bell, size: 15, color: context.colors.textSubtle),
         const SizedBox(width: AppSpacing.sm),
         Expanded(
           child: Text(
             'Reminders a day and an hour before each one.',
-            style: AppType.caption.copyWith(color: AppColors.textSubtle),
+            style: AppType.caption.copyWith(color: context.colors.textSubtle),
           ),
         ),
       ],
@@ -179,7 +179,7 @@ class _FollowedHost extends StatelessWidget {
       padding: const EdgeInsets.all(AppSpacing.md),
       child: Row(
         children: [
-          const Icon(LucideIcons.atSign, size: 18, color: AppColors.textSubtle),
+          Icon(LucideIcons.atSign, size: 18, color: context.colors.textSubtle),
           const SizedBox(width: AppSpacing.sm),
           Expanded(child: Text(username, style: AppType.title)),
           TextButton(onPressed: onUnfollow, child: const Text('Unfollow')),

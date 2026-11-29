@@ -27,7 +27,9 @@ void main() {
     }
   });
 
-  testWidgets('the app uses the dark theme', (tester) async {
+  testWidgets('the app follows the phone into dark mode', (tester) async {
+    tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
+    addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
     await tester.pumpWidget(
       withFakeApi(
         fakeApiDio({'/community': communityJson()}),
@@ -39,5 +41,21 @@ void main() {
     final context = tester.element(find.byType(DiscoverScreen));
     expect(Theme.of(context).brightness, Brightness.dark);
     expect(Theme.of(context).scaffoldBackgroundColor, const Color(0xFF121212));
+  });
+
+  testWidgets('and into light mode', (tester) async {
+    tester.platformDispatcher.platformBrightnessTestValue = Brightness.light;
+    addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+    await tester.pumpWidget(
+      withFakeApi(
+        fakeApiDio({'/community': communityJson()}),
+        child: const EventTreeApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final context = tester.element(find.byType(DiscoverScreen));
+    expect(Theme.of(context).brightness, Brightness.light);
+    expect(Theme.of(context).scaffoldBackgroundColor, const Color(0xFFFBFBFA));
   });
 }
