@@ -5,10 +5,8 @@ import 'package:event_tree/features/discover/application/discover_providers.dart
 import 'package:event_tree/features/updates/application/engagement.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// The phone's Updates store, opened once.
-final updatesRepositoryProvider = FutureProvider<UpdatesRepository>(
-  (ref) => UpdatesRepository.open(),
-);
+export 'package:event_tree/data/repositories/updates_repository.dart'
+    show updatesRepositoryProvider;
 
 /// The Updates inbox, newest first.
 ///

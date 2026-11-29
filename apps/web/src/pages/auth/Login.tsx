@@ -17,8 +17,10 @@ export function Login() {
   const [busy, setBusy] = useState(false);
   const [verifying, setVerifying] = useState(false);
 
-  // Signed up before but never picked a username: finish that first.
-  const open = (me: MeDTO) => navigate(me.user ? from : "/signup", { replace: true });
+  // Came from Save, Follow, Saved or Updates: back there, page or not.
+  // Otherwise (the dashboard), someone without a page picks a username first.
+  const visitor = !from.startsWith("/admin");
+  const open = (me: MeDTO) => navigate(me.user || visitor ? from : "/signup", { replace: true });
 
   async function submit(e: FormEvent) {
     e.preventDefault();
@@ -44,7 +46,7 @@ export function Login() {
         ) : (
         <form onSubmit={submit} className="auth-form">
           <h1>Welcome back</h1>
-          <p>Log in to edit your events and see who's looking.</p>
+          <p>{visitor ? "Log in to keep your saved events and the hosts you follow." : "Log in to edit your events and see who's looking."}</p>
           <label>
             Email
             <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" autoFocus />
@@ -58,7 +60,7 @@ export function Login() {
         </form>
         )}
         <p className="auth-switch">
-          New here? <Link to="/signup">Claim your page</Link>
+          New here? {visitor ? <Link to="/app/join" state={{ from }}>Create an account</Link> : <Link to="/signup">Claim your page</Link>}
         </p>
       </div>
       <AuthShowcase caption="Your page keeps itself current. Upcoming events up top, past ones filed with their photos and reviews." />

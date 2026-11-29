@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:event_tree/data/models/app_update.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// The Updates inbox, kept on the phone.
@@ -68,6 +69,9 @@ class UpdatesRepository {
   Future<void> markLinkRead(String link) =>
       _update((update) => update.link == link ? update.markRead() : update);
 
+  /// Empties the inbox, at sign-out.
+  Future<void> clear() => _prefs.remove(_key);
+
   /// Marks everything read.
   Future<void> markAllRead() => _update((update) => update.markRead());
 
@@ -80,3 +84,8 @@ class UpdatesRepository {
     return _prefs.setString(_key, jsonEncode(kept.toList()));
   }
 }
+
+/// The phone's Updates store, opened once.
+final updatesRepositoryProvider = FutureProvider<UpdatesRepository>(
+  (ref) => UpdatesRepository.open(),
+);

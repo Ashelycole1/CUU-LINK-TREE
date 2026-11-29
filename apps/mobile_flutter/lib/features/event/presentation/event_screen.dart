@@ -8,6 +8,7 @@ import 'package:event_tree/core/theme/tokens.dart';
 import 'package:event_tree/core/util/links.dart';
 import 'package:event_tree/core/widgets/async_view.dart';
 import 'package:event_tree/core/widgets/page_top_bar.dart';
+import 'package:event_tree/core/widgets/sign_in_needed.dart';
 import 'package:event_tree/data/models/event.dart';
 import 'package:event_tree/data/models/profile.dart';
 import 'package:event_tree/data/providers/public_pages.dart';
@@ -169,21 +170,18 @@ class _Event extends ConsumerWidget {
 
   /// Saves or forgets the event, and says which just happened.
   Future<void> _toggleSave(BuildContext context, WidgetRef ref) async {
-    final messenger = ScaffoldMessenger.of(context);
-    final saved = await ref
-        .read(savedProvider.notifier)
-        .toggleSave(event, username: username);
-    messenger
-      ..clearSnackBars()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(
-            saved
-                ? 'Saved. A reminder a day and an hour before.'
-                : 'Removed from saved.',
-          ),
-        ),
-      );
+    await runLibraryAction(
+      context,
+      from: AppRoutes.event(username, event.slug),
+      action: () async {
+        final saved = await ref
+            .read(savedProvider.notifier)
+            .toggleSave(event, username: username);
+        return saved
+            ? 'Saved. A reminder a day and an hour before.'
+            : 'Removed from saved.';
+      },
+    );
   }
 
   Future<void> _open(
@@ -242,20 +240,17 @@ class _MoreFromHost extends ConsumerWidget {
   }
 
   Future<void> _toggleFollow(BuildContext context, WidgetRef ref) async {
-    final messenger = ScaffoldMessenger.of(context);
-    final nowFollowing = await ref
-        .read(savedProvider.notifier)
-        .toggleFollow(username);
-    messenger
-      ..clearSnackBars()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(
-            nowFollowing
-                ? "Following @$username. We'll tell you about new events."
-                : 'No longer following @$username.',
-          ),
-        ),
-      );
+    await runLibraryAction(
+      context,
+      from: AppRoutes.page(username),
+      action: () async {
+        final nowFollowing = await ref
+            .read(savedProvider.notifier)
+            .toggleFollow(username);
+        return nowFollowing
+            ? "Following @$username. We'll tell you about new events."
+            : 'No longer following @$username.';
+      },
+    );
   }
 }

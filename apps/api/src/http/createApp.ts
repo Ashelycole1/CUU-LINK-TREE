@@ -7,6 +7,7 @@ import type { Controller } from "./Controller";
 import { AuthController } from "./controllers/AuthController";
 import { DashboardController } from "./controllers/DashboardController";
 import { EventController } from "./controllers/EventController";
+import { LibraryController } from "./controllers/LibraryController";
 import { MediaController } from "./controllers/MediaController";
 import { PublicPageController } from "./controllers/PublicPageController";
 import { errorHandler, notFound } from "./middleware";
@@ -67,6 +68,7 @@ export function createApp(
     new DashboardController(c.auth, c.events, c.profiles, c.analytics),
     new PublicPageController(c.events, c.analytics, c.profiles),
     new EventController(c.events, c.reviews, c.analytics),
+    new LibraryController(c.auth, c.library),
     new MediaController(c.auth, c.events, c.media, config.publicUrl),
   ];
   for (const controller of controllers) {

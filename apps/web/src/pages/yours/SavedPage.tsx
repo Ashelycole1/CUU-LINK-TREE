@@ -5,7 +5,8 @@ import { CoverArt, Icon, IconButton, type IconName } from "../../components/ui";
 import { api } from "../../lib/api";
 import { dayNumber, monthShort, startsIn, whenLine } from "../../lib/dates";
 import { milestonesFor, type Milestone, type SavedEvent } from "../../lib/engagement";
-import { catchUp, forget, toggleFollow, useYours } from "../../lib/yours";
+import { SignInToSee } from "../../components/yours/YoursButtons";
+import { catchUp, forget, reloadLibrary, toggleFollow, useYours } from "../../lib/yours";
 
 const MILESTONE_ICON: Record<string, IconName> = {
   first_save: "bookmark",
@@ -22,7 +23,8 @@ const over = (e: SavedEvent, now = Date.now()) => new Date(e.endsAt || e.startsA
 /**
  * Saved at /app/saved (the same path as the app): your activity and
  * milestones, what you saved (coming up, then over), and who you follow.
- * Everything lives in this browser.
+ * Kept on your account, so only you see it; signed out, it asks you to
+ * log in.
  */
 export function SavedPage() {
   const yours = useYours();
@@ -30,6 +32,7 @@ export function SavedPage() {
   useEffect(() => {
     document.title = "Saved | Event Tree";
     let live = true;
+    void reloadLibrary();
     api
       .getCommunity({ limit: 100 })
       .then((c) => live && catchUp(c.events))
@@ -49,9 +52,13 @@ export function SavedPage() {
       <header className="cm-head">
         <p className="cm-kicker">Yours</p>
         <h1>Saved</h1>
-        <p className="cm-lead">Kept in this browser. Nothing is sent to anyone, and you don't need an account.</p>
+        <p className="cm-lead">Kept on your account. Only you can see it, in the app and here.</p>
       </header>
       <main className="cm-body">
+        {!yours.signedIn ? (
+          <SignInToSee what="your saved events" />
+        ) : (
+          <>
         <Activity />
 
         <section className="cm-group" aria-labelledby="sv-up">
@@ -89,12 +96,14 @@ export function SavedPage() {
               {yours.following.map((u) => (
                 <li key={u}>
                   <Link to={`/${u}`}>@{u}</Link>
-                  <IconButton icon="close" label={`Stop following @${u}`} size={16} onClick={() => toggleFollow(u)} />
+                  <IconButton icon="close" label={`Stop following @${u}`} size={16} onClick={() => void toggleFollow(u).catch(() => undefined)} />
                 </li>
               ))}
             </ul>
           )}
         </section>
+          </>
+        )}
       </main>
     </div>
   );
@@ -122,7 +131,7 @@ function SavedList({ events }: { events: SavedEvent[] }) {
               </small>
             </span>
           </Link>
-          <IconButton icon="trash" label={`Remove ${e.title} from Saved`} size={18} onClick={() => forget(e.id)} />
+          <IconButton icon="trash" label={`Remove ${e.title} from Saved`} size={18} onClick={() => void forget(e.id).catch(() => undefined)} />
         </li>
       ))}
     </ul>

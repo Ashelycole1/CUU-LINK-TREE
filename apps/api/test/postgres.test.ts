@@ -81,4 +81,14 @@ describe("Postgres storage", () => {
     expect((await c.events.tree("jazzfest")).past).toEqual([]);
     expect(await c.repositories.reviews.findByEvent(past.id)).toEqual([]);
   });
+
+  it("stores each person's library", async () => {
+    const event = (await c.events.listMine(ownerId))[0]!;
+    await c.library.save("visitor-pg", event.id);
+    await c.library.follow("visitor-pg", "jazzfest");
+    const mine = await c.library.get("visitor-pg");
+    expect(mine.saved.map((e) => e.id)).toEqual([event.id]);
+    expect(mine.following).toEqual(["jazzfest"]);
+    expect(await c.library.get("someone-else")).toEqual({ saved: [], following: [] });
+  });
 });

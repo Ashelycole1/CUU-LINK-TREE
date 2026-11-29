@@ -14,11 +14,14 @@ import 'package:go_router/go_router.dart';
 /// Codes last fifteen minutes, so "Send a new one" is on the screen
 /// from the start rather than hidden behind a failure.
 class VerifyEmailScreen extends ConsumerStatefulWidget {
-  /// Checks the code sent to [email].
-  const new({required this.email, super.key});
+  /// Checks the code sent to [email], then returns to [from] if set.
+  const new({required this.email, this.from, super.key});
 
   /// The address the code went to.
   final String email;
+
+  /// The path to go back to once verified, if any.
+  final String? from;
 
   @override
   ConsumerState<VerifyEmailScreen> createState() => _VerifyEmailScreenState();
@@ -49,10 +52,12 @@ class _VerifyEmailScreenState extends ConsumerState<VerifyEmailScreen> {
           .verifyEmail(email: widget.email, otp: _code.text.trim());
       if (!mounted) return;
       final auth = ref.read(authProvider).value;
+      final back = AppRoutes.safeReturn(widget.from);
       context.go(
-        auth?.needsUsername ?? true
-            ? AppRoutes.claimUsername
-            : AppRoutes.dashboard,
+        back ??
+            (auth?.needsUsername ?? true
+                ? AppRoutes.claimUsername
+                : AppRoutes.dashboard),
       );
     } on ApiError catch (error) {
       if (!mounted) return;

@@ -39,8 +39,9 @@ export class HttpTransport {
     return this.request<T>("PATCH", path, body);
   }
 
-  delete(path: string): Promise<void> {
-    return this.request<void>("DELETE", path);
+  /** DELETE; resolves with the response body when there is one (void on 204). */
+  delete<T = void>(path: string): Promise<T> {
+    return this.request<T>("DELETE", path);
   }
 
   /** Sends a file as the raw request body (uploads), with its own content type. */

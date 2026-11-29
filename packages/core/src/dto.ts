@@ -170,6 +170,35 @@ export interface MeDTO {
   user: UserDTO | null;
 }
 
+/* ---------- library: what a signed-in person saved and follows ---------- */
+
+/** A saved event as both apps show it, filled in from the live event. */
+export interface SavedEventDTO {
+  id: string;
+  username: string;
+  slug: string;
+  title: string;
+  startsAt: string;
+  endsAt: string;
+  venue: string;
+  category: string;
+  coverUrl: string;
+  savedAt: string;
+}
+
+/** Private to its owner: only ever returned to the person it belongs to. */
+export interface LibraryDTO {
+  saved: SavedEventDTO[];
+  /** Followed hosts' usernames, oldest first. */
+  following: string[];
+}
+
+/** What a device saved before signing in, merged into the account once. */
+export interface LibraryImportInput {
+  saved?: string[];
+  following?: string[];
+}
+
 /* ---------- uploads ---------- */
 
 export interface UploadDTO {

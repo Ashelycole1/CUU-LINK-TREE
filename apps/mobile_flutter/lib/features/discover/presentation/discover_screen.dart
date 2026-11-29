@@ -4,6 +4,7 @@ import 'package:event_tree/core/router/app_router.dart';
 import 'package:event_tree/core/theme/tokens.dart';
 import 'package:event_tree/core/widgets/async_view.dart';
 import 'package:event_tree/core/widgets/event_row.dart';
+import 'package:event_tree/core/widgets/sign_in_needed.dart';
 import 'package:event_tree/data/models/community.dart';
 import 'package:event_tree/data/providers/saved_providers.dart';
 import 'package:event_tree/features/discover/application/discover_providers.dart';
@@ -123,7 +124,18 @@ class _Feed extends ConsumerWidget {
             onOpen: (username) =>
                 unawaited(context.push(AppRoutes.page(username))),
             onToggleFollow: (username) => unawaited(
-              ref.read(savedProvider.notifier).toggleFollow(username),
+              runLibraryAction(
+                context,
+                from: AppRoutes.discover,
+                action: () async {
+                  final now = await ref
+                      .read(savedProvider.notifier)
+                      .toggleFollow(username);
+                  return now
+                      ? 'Following @$username.'
+                      : 'No longer following @$username.';
+                },
+              ),
             ),
           ),
         ],

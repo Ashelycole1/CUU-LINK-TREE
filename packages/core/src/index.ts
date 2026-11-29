@@ -46,11 +46,14 @@ export { AuthService } from "./users/AuthService";
 
 export { AnalyticsService, type AnalyticsRepository } from "./analytics/AnalyticsService";
 
+export { LibraryService, LIBRARY_LIMIT, type LibraryRecord, type LibraryRepository } from "./library/Library";
+
 export {
   InMemoryEventRepository,
   InMemoryReviewRepository,
   InMemoryProfileRepository,
   InMemoryUserRepository,
   InMemoryAnalyticsRepository,
+  InMemoryLibraryRepository,
   FakeIdentityVerifier,
 } from "./infrastructure/InMemory";

@@ -64,6 +64,17 @@ abstract final class AppRoutes {
   /// The Updates inbox, opened from the bell on Discover (app only).
   static const String updates = '/app/updates';
 
+  /// Log in, then come back to [from] (a path inside the app).
+  static String signInFrom(String from) =>
+      Uri(path: signIn, queryParameters: {'from': from}).toString();
+
+  /// Where to go after signing in: [from] when it is a path inside the
+  /// app, otherwise null so the caller picks its usual place.
+  static String? safeReturn(String? from) =>
+      from != null && from.startsWith('/') && !from.startsWith('//')
+      ? from
+      : null;
+
   /// A host's public page.
   static String page(String username) => '/${Uri.encodeComponent(username)}';
 
@@ -136,16 +147,20 @@ GoRouter buildAppRouter({
       // bottom bar in the middle of one is an invitation to abandon it.
       GoRoute(
         path: AppRoutes.signIn,
-        builder: (context, state) => const SignInScreen(),
+        builder: (context, state) =>
+            SignInScreen(from: state.uri.queryParameters['from']),
       ),
       GoRoute(
         path: AppRoutes.signUp,
-        builder: (context, state) => const SignUpScreen(),
+        builder: (context, state) =>
+            SignUpScreen(from: state.uri.queryParameters['from']),
       ),
       GoRoute(
         path: AppRoutes.verifyEmail,
-        builder: (context, state) =>
-            VerifyEmailScreen(email: state.uri.queryParameters['email'] ?? ''),
+        builder: (context, state) => VerifyEmailScreen(
+          email: state.uri.queryParameters['email'] ?? '',
+          from: state.uri.queryParameters['from'],
+        ),
       ),
       GoRoute(
         path: AppRoutes.claimUsername,

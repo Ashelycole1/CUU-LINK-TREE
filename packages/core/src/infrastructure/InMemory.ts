@@ -1,3 +1,4 @@
+import type { LibraryRecord, LibraryRepository } from "../library/Library";
 import type { AnalyticsRecord } from "../dto";
 import type { AnalyticsRepository } from "../analytics/AnalyticsService";
 import { Event } from "../events/Event";
@@ -115,6 +116,19 @@ export class InMemoryAnalyticsRepository implements AnalyticsRepository {
 
   async findByOwner(ownerId: string, since: Date): Promise<AnalyticsRecord[]> {
     return this.records.filter((r) => r.ownerId === ownerId && new Date(r.at) >= since);
+  }
+}
+
+export class InMemoryLibraryRepository implements LibraryRepository {
+  private readonly records = new Map<string, LibraryRecord>();
+
+  async findByOwner(ownerId: string): Promise<LibraryRecord | null> {
+    const r = this.records.get(ownerId);
+    return r ? structuredClone(r) : null;
+  }
+
+  async save(record: LibraryRecord): Promise<void> {
+    this.records.set(record.ownerId, structuredClone(record));
   }
 }
 

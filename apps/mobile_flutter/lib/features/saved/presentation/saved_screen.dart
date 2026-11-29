@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:event_tree/core/router/app_router.dart';
 import 'package:event_tree/core/theme/tokens.dart';
 import 'package:event_tree/core/widgets/async_view.dart';
+import 'package:event_tree/core/widgets/sign_in_prompt.dart';
 import 'package:event_tree/data/models/saved_event.dart';
 import 'package:event_tree/data/providers/saved_providers.dart';
 import 'package:event_tree/features/saved/presentation/widgets/saved_event_row.dart';
@@ -11,12 +12,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-/// The Saved tab at `/app/saved`: what this phone has kept.
+/// The Saved tab at `/app/saved`: what you have kept on your account.
 ///
-/// Everything here is read from the phone, so it works with no
-/// connection — which is the point of saving an event in the first
-/// place. Saved events that are still ahead have reminders set for a
-/// day and an hour before (plan §5.1).
+/// Private to you and the same as on the web. The phone keeps a copy,
+/// so it still works with no connection, which is the point of saving
+/// an event in the first place. Signed out, it asks you to log in.
+///
+/// Saved events still ahead have reminders a day and an hour before
+/// (plan §5.1).
 class SavedScreen extends ConsumerWidget {
   /// Creates the Saved tab.
   const new({super.key});
@@ -30,8 +33,14 @@ class SavedScreen extends ConsumerWidget {
         child: AsyncView<SavedState>(
           value: saved,
           onRetry: () => ref.invalidate(savedProvider),
-          data: (state) =>
-              state.isEmpty ? const _NothingSaved() : _SavedList(state: state),
+          data: (state) => switch (state) {
+            SavedState(signedIn: false) => const _SignedOut(),
+            SavedState(isEmpty: true) => const _NothingSaved(),
+            _ => RefreshIndicator(
+              onRefresh: () => ref.refresh(savedProvider.future),
+              child: _SavedList(state: state),
+            ),
+          },
         ),
       ),
     );
@@ -189,6 +198,26 @@ class _FollowedHost extends StatelessWidget {
   );
 }
 
+/// Signed out: saved events need an account.
+class _SignedOut extends StatelessWidget {
+  const new();
+
+  @override
+  Widget build(BuildContext context) => const Column(
+    children: [
+      _Gutter(
+        child: Padding(
+          padding: EdgeInsets.symmetric(vertical: AppSpacing.lg),
+          child: _Title(),
+        ),
+      ),
+      Expanded(
+        child: SignInPrompt(what: 'your saved events', from: AppRoutes.saved),
+      ),
+    ],
+  );
+}
+
 /// Nothing saved and nobody followed yet.
 class _NothingSaved extends StatelessWidget {
   const new();
@@ -207,9 +236,9 @@ class _NothingSaved extends StatelessWidget {
           icon: LucideIcons.bookmark,
           heading: 'Nothing saved yet',
           message:
-              'Save an event and this phone will remind you a day and an '
-              'hour before it starts, even with no data. Follow a host to '
-              'hear when they post something new.',
+              'Save an event and you get a reminder a day and an hour '
+              'before it starts, even with no data. Follow a host to hear '
+              'when they post something new. Only you can see this list.',
         ),
       ),
     ],

@@ -8,6 +8,8 @@ import {
   type AnalyticsRepository,
   type EventRecord,
   type EventRepository,
+  type LibraryRecord,
+  type LibraryRepository,
   type ProfileDTO,
   type ProfileRepository,
   type ReviewRecord,
@@ -152,5 +154,21 @@ export class JsonAnalyticsRepository implements AnalyticsRepository {
   async findByOwner(ownerId: string, since: Date): Promise<AnalyticsRecord[]> {
     const t = since.getTime();
     return (await this.store.read()).filter((r) => r.ownerId === ownerId && new Date(r.at).getTime() >= t);
+  }
+}
+
+export class JsonLibraryRepository implements LibraryRepository {
+  private readonly store: JsonFileStore<LibraryRecord[]>;
+
+  constructor(dataDir: string) {
+    this.store = new JsonFileStore(path.join(dataDir, "libraries.json"), () => []);
+  }
+
+  async findByOwner(ownerId: string): Promise<LibraryRecord | null> {
+    return (await this.store.read()).find((r) => r.ownerId === ownerId) ?? null;
+  }
+
+  save(record: LibraryRecord): Promise<void> {
+    return this.store.update((all) => [...all.filter((r) => r.ownerId !== record.ownerId), record]);
   }
 }

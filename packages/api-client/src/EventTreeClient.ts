@@ -8,6 +8,8 @@ import type {
   CreateReviewInput,
   EventDTO,
   EventListQuery,
+  LibraryDTO,
+  LibraryImportInput,
   MeDTO,
   ProfileDTO,
   RatingSummaryDTO,
@@ -144,5 +146,32 @@ export class EventTreeClient {
 
   getAnalytics(days = 14): Promise<AnalyticsSummaryDTO> {
     return this.http.get("/me/analytics", { days });
+  }
+
+  /* ---------- your library (needs a sign-in, not a page): private to you ---------- */
+  /** Your saved events and followed hosts. Only ever your own. */
+  getLibrary(): Promise<LibraryDTO> {
+    return this.http.get("/library");
+  }
+
+  saveEvent(eventId: string): Promise<LibraryDTO> {
+    return this.http.put(`/library/saved/${seg(eventId)}`, {});
+  }
+
+  unsaveEvent(eventId: string): Promise<LibraryDTO> {
+    return this.http.delete<LibraryDTO>(`/library/saved/${seg(eventId)}`);
+  }
+
+  followHost(username: string): Promise<LibraryDTO> {
+    return this.http.put(`/library/following/${seg(username)}`, {});
+  }
+
+  unfollowHost(username: string): Promise<LibraryDTO> {
+    return this.http.delete<LibraryDTO>(`/library/following/${seg(username)}`);
+  }
+
+  /** Moves what this device saved before signing in into your account. */
+  importLibrary(input: LibraryImportInput): Promise<LibraryDTO> {
+    return this.http.post("/library/import", input);
   }
 }

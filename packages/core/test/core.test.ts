@@ -10,8 +10,10 @@ import {
   FixedClock,
   ForbiddenError,
   ImageLink,
+  LibraryService,
   InMemoryAnalyticsRepository,
   InMemoryEventRepository,
+  InMemoryLibraryRepository,
   InMemoryProfileRepository,
   InMemoryReviewRepository,
   InMemoryUserRepository,
@@ -96,6 +98,7 @@ describe("Platform services", () => {
   let reviews: ReviewService;
   let profiles: ProfileService;
   let analytics: AnalyticsService;
+  let library: LibraryService;
   let clock: FixedClock;
 
   beforeEach(() => {
@@ -109,6 +112,7 @@ describe("Platform services", () => {
     reviews = new ReviewService(eventRepo, reviewRepo, clock, ids);
     profiles = new ProfileService(profileRepo);
     analytics = new AnalyticsService(new InMemoryAnalyticsRepository(), profileRepo, eventRepo, clock, ids);
+    library = new LibraryService(new InMemoryLibraryRepository(), eventRepo, profileRepo, clock);
   });
 
   /** Signs in with a fake Neon Auth token and claims a username, as the apps do after Neon sign-up. */
@@ -281,6 +285,47 @@ describe("Platform services", () => {
       expect(created.category).toBe("Music");
       const other = await events.create(user.id, { ...upcoming, title: "Mystery", category: "zzz" });
       expect(other.category).toBe("Other");
+    });
+  });
+
+  describe("LibraryService", () => {
+    it("keeps saves and follows per person, filled in from the live event", async () => {
+      const { user } = await signup("jazzclub");
+      const event = await events.create(user.id, upcoming);
+
+      const mine = await library.save("visitor-1", event.id);
+      expect(mine.saved).toEqual([
+        expect.objectContaining({ id: event.id, username: "jazzclub", slug: "opening-night", title: "Opening Night", coverUrl: "https://example.com/poster.jpg" }),
+      ]);
+      expect((await library.follow("visitor-1", "@JazzClub")).following).toEqual(["jazzclub"]);
+
+      // Someone else's library is untouched: there is no shared list.
+      expect(await library.get("visitor-2")).toEqual({ saved: [], following: [] });
+
+      // A moved event shows its new time; a hidden one drops out.
+      await events.update(user.id, event.id, { startsAt: "2026-11-22T17:00:00Z", endsAt: "2026-11-22T22:00:00Z" });
+      expect((await library.get("visitor-1")).saved[0]?.startsAt).toBe("2026-11-22T17:00:00.000Z");
+      await events.update(user.id, event.id, { hidden: true });
+      expect((await library.get("visitor-1")).saved).toEqual([]);
+    });
+
+    it("saving twice keeps one, and unknown events or pages are refused", async () => {
+      const { user } = await signup("jazzclub");
+      const event = await events.create(user.id, upcoming);
+      await library.save("v", event.id);
+      expect((await library.save("v", event.id)).saved).toHaveLength(1);
+      expect((await library.unsave("v", event.id)).saved).toEqual([]);
+      await expect(library.save("v", "nope")).rejects.toThrow(NotFoundError);
+      await expect(library.follow("v", "nobody")).rejects.toThrow(NotFoundError);
+      expect((await library.unfollow("v", "nobody")).following).toEqual([]);
+    });
+
+    it("imports what a device saved before signing in, skipping what no longer exists", async () => {
+      const { user } = await signup("jazzclub");
+      const event = await events.create(user.id, upcoming);
+      const result = await library.import("v", { saved: [event.id, "gone", event.id], following: ["jazzclub", "ghost"] });
+      expect(result.saved.map((e) => e.id)).toEqual([event.id]);
+      expect(result.following).toEqual(["jazzclub"]);
     });
   });
 });

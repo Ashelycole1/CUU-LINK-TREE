@@ -6,6 +6,7 @@ import {
   FixedClock,
   InMemoryAnalyticsRepository,
   InMemoryEventRepository,
+  InMemoryLibraryRepository,
   InMemoryProfileRepository,
   InMemoryReviewRepository,
   InMemoryUserRepository,
@@ -30,6 +31,7 @@ beforeAll(async () => {
       events: new InMemoryEventRepository(),
       reviews: new InMemoryReviewRepository(),
       analytics: new InMemoryAnalyticsRepository(),
+      libraries: new InMemoryLibraryRepository(),
     },
     new FakeIdentityVerifier(),
     media,
@@ -191,5 +193,28 @@ describe("Event Tree API", () => {
   it("404s on unknown pages and routes", async () => {
     expect((await call("GET", "/pages/nobody-here")).status).toBe(404);
     expect((await call("GET", "/nothing")).status).toBe(404);
+  });
+
+  it("keeps each visitor's saves and follows private to them", async () => {
+    // A visitor with a sign-in but no page of their own.
+    const visitor = FakeIdentityVerifier.tokenFor("neon-visitor", "fan@example.com");
+    const stranger = FakeIdentityVerifier.tokenFor("neon-stranger", "s@example.com");
+    expect((await call("GET", "/library")).status).toBe(401);
+
+    const created = await read(await call("POST", "/me/events", { ...futureEvent, title: "Library Night" }, token));
+    const eventId = created.id;
+    const saved = await call("PUT", `/library/saved/${eventId}`, undefined, visitor);
+    expect(saved.status).toBe(200);
+    expect(saved.headers.get("cache-control")).toContain("no-store");
+    expect((await read(saved)).saved[0]).toMatchObject({ id: eventId, username: "jazzfest" });
+    expect((await read(await call("PUT", "/library/following/jazzfest", undefined, visitor))).following).toEqual(["jazzfest"]);
+
+    // Nobody else sees it, and there is no route that takes someone else's id.
+    expect(await read(await call("GET", "/library", undefined, stranger))).toEqual({ saved: [], following: [] });
+
+    const merged = await read(await call("POST", "/library/import", { saved: [eventId, "missing"], following: ["jazzfest"] }, stranger));
+    expect(merged.saved.map((e: { id: string }) => e.id)).toEqual([eventId]);
+    expect((await read(await call("DELETE", `/library/saved/${eventId}`, undefined, visitor))).saved).toEqual([]);
+    expect((await call("PUT", "/library/following/nobodyhere", undefined, visitor)).status).toBe(404);
   });
 });

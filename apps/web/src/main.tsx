@@ -6,6 +6,7 @@ import { AuthProvider } from "./auth/AuthContext";
 import { ToastProvider } from "./components/ui";
 import "./lib/posthog";
 import "@fontsource-variable/figtree";
+import { LibrarySync } from "./lib/yours";
 import "./styles/tokens.css";
 import "./styles/base.css";
 import "./styles/landing.css";
@@ -24,6 +25,7 @@ createRoot(document.getElementById("root")!).render(
     <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
       <AuthProvider>
         <ToastProvider>
+          <LibrarySync />
           <App />
         </ToastProvider>
       </AuthProvider>

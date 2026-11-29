@@ -65,6 +65,8 @@ Future<bool> runFollowSync() async {
   if (!Env.hasApiBaseUrl) return true;
   try {
     final saved = await SavedRepository.open();
+    // Signed out: nothing on this phone belongs to anyone any more.
+    if (saved.owner() == null) return true;
     final updates = await UpdatesRepository.open();
     await updates.reload();
     final notifications = LocalNotificationService();

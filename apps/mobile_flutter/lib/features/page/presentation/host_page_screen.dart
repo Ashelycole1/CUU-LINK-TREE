@@ -7,6 +7,7 @@ import 'package:event_tree/core/util/links.dart';
 import 'package:event_tree/core/widgets/async_view.dart';
 import 'package:event_tree/core/widgets/event_tile.dart';
 import 'package:event_tree/core/widgets/page_top_bar.dart';
+import 'package:event_tree/core/widgets/sign_in_needed.dart';
 import 'package:event_tree/data/models/tree.dart';
 import 'package:event_tree/data/providers/public_pages.dart';
 import 'package:event_tree/data/providers/saved_providers.dart';
@@ -147,21 +148,18 @@ Future<void> _toggleFollow(
   WidgetRef ref,
   String username,
 ) async {
-  final messenger = ScaffoldMessenger.of(context);
-  final following = await ref
-      .read(savedProvider.notifier)
-      .toggleFollow(username);
-  messenger
-    ..clearSnackBars()
-    ..showSnackBar(
-      SnackBar(
-        content: Text(
-          following
-              ? "Following @$username. We'll tell you about new events."
-              : 'No longer following @$username.',
-        ),
-      ),
-    );
+  await runLibraryAction(
+    context,
+    from: AppRoutes.page(username),
+    action: () async {
+      final following = await ref
+          .read(savedProvider.notifier)
+          .toggleFollow(username);
+      return following
+          ? "Following @$username. We'll tell you about new events."
+          : 'No longer following @$username.';
+    },
+  );
 }
 
 /// A section heading in the host's font.

@@ -4,6 +4,7 @@ import { AdminLayout } from "./pages/admin/AdminLayout";
 import { AnalyticsAdmin } from "./pages/admin/AnalyticsAdmin";
 import { AppearanceAdmin } from "./pages/admin/AppearanceAdmin";
 import { EventsAdmin } from "./pages/admin/EventsAdmin";
+import { Join } from "./pages/auth/Join";
 import { Login } from "./pages/auth/Login";
 import { Signup } from "./pages/auth/Signup";
 import { Landing } from "./pages/Landing";
@@ -40,6 +41,7 @@ export function App() {
       {/* Same paths as the app; "app" is a reserved username, so no page can take them. */}
       <Route path="/app/saved" element={<SavedPage />} />
       <Route path="/app/updates" element={<UpdatesPage />} />
+      <Route path="/app/join" element={<Join />} />
       <Route path="/:username" element={<PublicPage />} />
       <Route path="/:username/:slug" element={<PublicEventPage />} />
       <Route path="*" element={<NotFoundPage />} />

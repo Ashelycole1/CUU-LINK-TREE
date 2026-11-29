@@ -3,7 +3,9 @@ import 'dart:async';
 import 'package:event_tree/core/router/app_router.dart';
 import 'package:event_tree/core/theme/tokens.dart';
 import 'package:event_tree/core/widgets/async_view.dart';
+import 'package:event_tree/core/widgets/sign_in_prompt.dart';
 import 'package:event_tree/data/models/app_update.dart';
+import 'package:event_tree/data/providers/saved_providers.dart';
 import 'package:event_tree/features/updates/application/updates_providers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -23,11 +25,12 @@ class UpdatesScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final updates = ref.watch(updatesProvider);
     final unread = ref.watch(unreadUpdatesProvider);
+    final signedIn = ref.watch(savedProvider).value?.signedIn ?? false;
     return Scaffold(
       appBar: AppBar(
         title: const Text('Updates'),
         actions: [
-          if (unread > 0)
+          if (signedIn && unread > 0)
             TextButton(
               onPressed: () =>
                   unawaited(ref.read(updatesProvider.notifier).markAllRead()),
@@ -35,16 +38,19 @@ class UpdatesScreen extends ConsumerWidget {
             ),
         ],
       ),
-      body: AsyncView<List<AppUpdate>>(
-        value: updates,
-        onRetry: () => ref.invalidate(updatesProvider),
-        data: (list) => list.isEmpty
-            ? const _NothingYet()
-            : RefreshIndicator(
-                onRefresh: () => ref.read(updatesProvider.notifier).refresh(),
-                child: _UpdateList(updates: list),
-              ),
-      ),
+      body: !signedIn
+          ? const SignInPrompt(what: 'your updates', from: AppRoutes.updates)
+          : AsyncView<List<AppUpdate>>(
+              value: updates,
+              onRetry: () => ref.invalidate(updatesProvider),
+              data: (list) => list.isEmpty
+                  ? const _NothingYet()
+                  : RefreshIndicator(
+                      onRefresh: () =>
+                          ref.read(updatesProvider.notifier).refresh(),
+                      child: _UpdateList(updates: list),
+                    ),
+            ),
     );
   }
 }

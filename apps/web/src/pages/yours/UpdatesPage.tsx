@@ -4,7 +4,8 @@ import { SiteNav } from "../../components/brand/SiteNav";
 import { Icon, type IconName } from "../../components/ui";
 import { api } from "../../lib/api";
 import { timeAgo, type AppUpdate, type UpdateKind } from "../../lib/engagement";
-import { catchUp, markAllRead, markRead, unreadCount, useYours } from "../../lib/yours";
+import { SignInToSee } from "../../components/yours/YoursButtons";
+import { catchUp, markAllRead, markRead, reloadLibrary, unreadCount, useYours } from "../../lib/yours";
 
 const LOOK: Record<UpdateKind, { icon: IconName; tone: string }> = {
   new_event: { icon: "sparkles", tone: "accent" },
@@ -16,7 +17,8 @@ const LOOK: Record<UpdateKind, { icon: IconName; tone: string }> = {
 /**
  * Updates at /app/updates (the same path as the app): new events from
  * followed hosts, saved events about to start or moved, and finished
- * ones asking for a review. Worked out in this browser; nothing is sent.
+ * ones asking for a review. Needs a sign-in, like Saved: it follows from
+ * what you saved and follow on your account.
  */
 export function UpdatesPage() {
   const yours = useYours();
@@ -26,6 +28,7 @@ export function UpdatesPage() {
   useEffect(() => {
     document.title = "Updates | Event Tree";
     let live = true;
+    void reloadLibrary();
     api
       .getCommunity({ limit: 100 })
       .then((c) => live && catchUp(c.events))
@@ -57,7 +60,9 @@ export function UpdatesPage() {
         )}
       </header>
       <main className="cm-body">
-        {yours.updates.length === 0 ? (
+        {!yours.signedIn ? (
+          <SignInToSee what="your updates" />
+        ) : yours.updates.length === 0 ? (
           <div className="cm-empty">
             <Icon name="bell" size={32} />
             <h2>Nothing new yet</h2>

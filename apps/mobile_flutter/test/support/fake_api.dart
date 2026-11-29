@@ -2,11 +2,13 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
+import 'package:event_tree/core/auth/neon_auth_session.dart';
 import 'package:event_tree/core/auth/session_store.dart';
 import 'package:event_tree/core/network/dio_provider.dart';
 import 'package:event_tree/core/notifications/local_notification_service.dart';
 import 'package:event_tree/core/notifications/notification_service.dart';
 import 'package:event_tree/data/models/saved_event.dart';
+import 'package:event_tree/data/providers/auth_providers.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -83,8 +85,11 @@ Widget withFakeApi(
   Dio dio, {
   required Widget child,
   NotificationService? notifications,
+  AuthUser? signedInAs,
 }) => ProviderScope(
   overrides: [
+    if (signedInAs != null)
+      authProvider.overrideWith(() => FakeAuth(signedInAs)),
     dioProvider.overrideWithValue(dio),
     // There is no keystore in a test VM, and a screen waiting on one
     // never settles.
@@ -252,4 +257,28 @@ Map<String, Object?> communityEventJson({
     'avatarUrl': '',
     'color': '#FFC72C',
   },
+};
+
+/// Someone signed in as [user], with no page, and no Neon Auth behind it.
+class FakeAuth extends AuthController {
+  /// Signs in as [user].
+  new(this.user);
+
+  /// Who is signed in.
+  final AuthUser user;
+
+  @override
+  Future<AuthState> build() async => AuthState(identity: user);
+}
+
+/// A signed-in visitor for tests that save or follow.
+const AuthUser testVisitor = AuthUser(id: 'neon-visitor', email: 'v@x.ug');
+
+/// A `LibraryDTO` as the server sends it.
+Map<String, Object?> libraryJson({
+  List<SavedEvent> saved = const [],
+  List<String> following = const [],
+}) => {
+  'saved': [for (final event in saved) event.toJson()],
+  'following': following,
 };

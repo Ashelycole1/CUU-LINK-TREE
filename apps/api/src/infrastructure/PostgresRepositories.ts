@@ -8,6 +8,8 @@ import {
   type AnalyticsRepository,
   type EventRecord,
   type EventRepository,
+  type LibraryRecord,
+  type LibraryRepository,
   type ProfileDTO,
   type ProfileRepository,
   type ReviewRecord,
@@ -56,6 +58,10 @@ CREATE TABLE IF NOT EXISTS analytics (
   doc        JSONB NOT NULL
 );
 CREATE INDEX IF NOT EXISTS analytics_owner_at_idx ON analytics (owner_id, at);
+CREATE TABLE IF NOT EXISTS libraries (
+  owner_id   TEXT PRIMARY KEY,
+  doc        JSONB NOT NULL
+);
 `;
 
 /** Creates the tables if they are missing. Safe to run on every start. */
@@ -212,5 +218,23 @@ export class PgAnalyticsRepository implements AnalyticsRepository {
       ownerId,
       since.toISOString(),
     ]);
+  }
+}
+
+/** One row per signed-in person: their saved events and followed hosts. */
+export class PgLibraryRepository implements LibraryRepository {
+  constructor(private readonly pool: Pool) {}
+
+  async findByOwner(ownerId: string): Promise<LibraryRecord | null> {
+    const [record] = await docs<LibraryRecord>(this.pool, "SELECT doc FROM libraries WHERE owner_id = $1", [ownerId]);
+    return record ?? null;
+  }
+
+  async save(record: LibraryRecord): Promise<void> {
+    await this.pool.query(
+      `INSERT INTO libraries (owner_id, doc) VALUES ($1, $2)
+       ON CONFLICT (owner_id) DO UPDATE SET doc = EXCLUDED.doc`,
+      [record.ownerId, JSON.stringify(record)],
+    );
   }
 }

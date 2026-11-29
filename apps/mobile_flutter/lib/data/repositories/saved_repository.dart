@@ -4,9 +4,14 @@ import 'package:event_tree/data/models/saved_event.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// What the phone remembers on its own: saved events, followed hosts,
-/// and which of a host's events have already been seen.
+/// The phone's copy of the signed-in account's saved events and followed
+/// hosts, and which of a host's events have already been seen.
 ///
+/// The account on the server is the real list (`LibraryRepository`);
+/// this copy is what reminders and background sync read with no
+/// connection. It remembers whose it is ([owner]) and is wiped when
+/// that person signs out. A copy with no owner was saved before
+/// accounts, and moves into the account at the next sign-in.
 /// Nothing here touches the server. Everything is small, so
 /// `shared_preferences` is enough and no database is needed (plan §2).
 /// Every read tolerates rubbish in storage and falls back to empty
@@ -23,6 +28,7 @@ class SavedRepository {
   static const String _eventsKey = 'saved_events_v1';
   static const String _followingKey = 'following_v1';
   static const String _seenPrefix = 'seen_events_v1:';
+  static const String _ownerKey = 'library_owner_v1';
 
   final SharedPreferences _prefs;
 
@@ -81,6 +87,37 @@ class SavedRepository {
   /// Records the event IDs now known for [username].
   Future<void> rememberSeen(String username, Set<String> ids) =>
       _prefs.setStringList('$_seenPrefix$username', ids.toList());
+
+  /// The account this copy belongs to, or null for a copy kept from
+  /// before accounts (or none at all).
+  String? owner() => _prefs.getString(_ownerKey);
+
+  /// Replaces the copy with the account's [events] and [following], and
+  /// marks it as [ownerId]'s.
+  Future<void> adopt(
+    String ownerId, {
+    required List<SavedEvent> events,
+    required List<String> following,
+  }) async {
+    await _writeEvents({for (final event in events) event.id: event});
+    final followed = following.toSet();
+    for (final name in this.following()) {
+      if (!followed.contains(name)) await _prefs.remove('$_seenPrefix$name');
+    }
+    await _prefs.setStringList(_followingKey, following);
+    await _prefs.setString(_ownerKey, ownerId);
+  }
+
+  /// Forgets everything: saved events, follows, what was seen, and whose
+  /// it was. Run at sign-out so the next person sees none of it.
+  Future<void> clear() async {
+    for (final key in _prefs.getKeys().toList()) {
+      if (key.startsWith(_seenPrefix)) await _prefs.remove(key);
+    }
+    await _prefs.remove(_eventsKey);
+    await _prefs.remove(_followingKey);
+    await _prefs.remove(_ownerKey);
+  }
 
   Map<String, SavedEvent> _readEvents() {
     final raw = _prefs.getString(_eventsKey);

@@ -2,6 +2,7 @@ import {
   AnalyticsService,
   AuthService,
   EventService,
+  LibraryService,
   ProfileService,
   RandomIdGenerator,
   ReviewService,
@@ -11,6 +12,7 @@ import {
   type EventRepository,
   type IdGenerator,
   type IdentityVerifier,
+  type LibraryRepository,
   type ProfileRepository,
   type ReviewRepository,
   type UserRepository,
@@ -22,6 +24,7 @@ import { NeonJwtVerifier } from "./infrastructure/NeonJwtVerifier";
 import {
   JsonAnalyticsRepository,
   JsonEventRepository,
+  JsonLibraryRepository,
   JsonProfileRepository,
   JsonReviewRepository,
   JsonUserRepository,
@@ -29,6 +32,7 @@ import {
 import {
   PgAnalyticsRepository,
   PgEventRepository,
+  PgLibraryRepository,
   PgProfileRepository,
   PgReviewRepository,
   PgUserRepository,
@@ -42,6 +46,7 @@ export interface Repositories {
   events: EventRepository;
   reviews: ReviewRepository;
   analytics: AnalyticsRepository;
+  libraries: LibraryRepository;
 }
 
 /** Used when Neon Auth is not configured: every token is rejected, so nobody can sign in. */
@@ -58,6 +63,7 @@ export class Container {
   readonly reviews: ReviewService;
   readonly profiles: ProfileService;
   readonly analytics: AnalyticsService;
+  readonly library: LibraryService;
 
   constructor(
     readonly repositories: Repositories,
@@ -72,6 +78,7 @@ export class Container {
     this.reviews = new ReviewService(r.events, r.reviews, clock, ids);
     this.profiles = new ProfileService(r.profiles);
     this.analytics = new AnalyticsService(r.analytics, r.profiles, r.events, clock, ids);
+    this.library = new LibraryService(r.libraries, r.events, r.profiles, clock);
   }
 
   /**
@@ -112,6 +119,7 @@ export class Container {
       events: new JsonEventRepository(dataDir),
       reviews: new JsonReviewRepository(dataDir),
       analytics: new JsonAnalyticsRepository(dataDir),
+      libraries: new JsonLibraryRepository(dataDir),
     };
   }
 
@@ -122,6 +130,7 @@ export class Container {
       events: new PgEventRepository(pool),
       reviews: new PgReviewRepository(pool),
       analytics: new PgAnalyticsRepository(pool),
+      libraries: new PgLibraryRepository(pool),
     };
   }
 }

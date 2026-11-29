@@ -11,12 +11,15 @@ import 'package:go_router/go_router.dart';
 
 /// Logging in at `/app/signin`.
 ///
-/// Only hosts need an account: students use the whole app without one
-/// (plan §0). So this screen is reached from Profile, never pushed in
-/// anyone's way.
+/// Hosts log in to run their page; anyone logs in to keep saved events
+/// and follows on their account. Reached from Profile, or from Save and
+/// Follow with [from] set, which is where it goes back to afterwards.
 class SignInScreen extends ConsumerStatefulWidget {
-  /// Creates the log-in screen.
-  const new({super.key});
+  /// Creates the log-in screen, returning to [from] when it is set.
+  const new({this.from, super.key});
+
+  /// The path to go back to once signed in, if any.
+  final String? from;
 
   @override
   ConsumerState<SignInScreen> createState() => _SignInScreenState();
@@ -47,15 +50,26 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
           .signIn(email: _email.text.trim(), password: _password.text);
       if (!mounted) return;
       final auth = ref.read(authProvider).value;
+      // Came from Save or Follow: back there, page or not.
+      final back = AppRoutes.safeReturn(widget.from);
       context.go(
-        auth?.needsUsername ?? false
-            ? AppRoutes.claimUsername
-            : AppRoutes.dashboard,
+        back ??
+            (auth?.needsUsername ?? false
+                ? AppRoutes.claimUsername
+                : AppRoutes.dashboard),
       );
     } on ApiError catch (error) {
       if (!mounted) return;
       if (error.code == emailNotVerified) {
-        context.go('${AppRoutes.verifyEmail}?email=${_email.text.trim()}');
+        context.go(
+          Uri(
+            path: AppRoutes.verifyEmail,
+            queryParameters: {
+              'email': _email.text.trim(),
+              'from': ?widget.from,
+            },
+          ).toString(),
+        );
         return;
       }
       setState(() => _error = error.message);
@@ -68,7 +82,10 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
   Widget build(BuildContext context) {
     return AuthScaffold(
       title: 'Log in',
-      subtitle: 'For hosts. Everything else works without an account.',
+      subtitle: widget.from != null
+          ? 'Your saved events and follows are kept on your account. '
+                'Only you can see them, here and on the web.'
+          : 'Run your page, and keep your saved events and follows.',
       children: [
         AutofillGroup(
           child: Column(
@@ -97,7 +114,14 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
         ),
         const SizedBox(height: AppSpacing.md),
         TextButton(
-          onPressed: _busy ? null : () => context.go(AppRoutes.signUp),
+          onPressed: _busy
+              ? null
+              : () => context.go(
+                  Uri(
+                    path: AppRoutes.signUp,
+                    queryParameters: {'from': ?widget.from},
+                  ).toString(),
+                ),
           child: const Text('No account yet? Create one'),
         ),
       ],

@@ -127,3 +127,5 @@
   .fy-card { width: 230px; height: 160px; }
   .act-stats dd { font-size: 22px; }
 }
+
+.yours-gate { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
