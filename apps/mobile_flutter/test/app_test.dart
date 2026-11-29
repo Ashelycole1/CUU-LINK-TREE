@@ -22,7 +22,7 @@ void main() {
 
     expect(find.byType(DiscoverScreen), findsOneWidget);
     expect(find.byType(NavigationDestination), findsNWidgets(4));
-    for (final label in ['Discover', 'Saved', 'Dashboard', 'Profile']) {
+    for (final label in ['Discover', 'Saved', 'Host', 'Profile']) {
       expect(find.text(label), findsWidgets);
     }
   });

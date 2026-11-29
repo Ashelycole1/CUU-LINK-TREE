@@ -6,10 +6,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-/// The bottom navigation: Discover, Saved, Dashboard and Profile.
+/// The bottom navigation: Discover, Saved, Host and Profile.
+///
+/// Discover and Saved are the viewer side, Host is the host side.
 ///
 /// Each tab keeps its own navigation stack (go_router's indexed stack).
-/// Dashboard stays visible for everyone: it explains what hosting is
+/// Host stays visible for everyone: it explains what hosting is
 /// rather than hiding behind a log-in.
 class AppShell extends ConsumerWidget {
   /// Wraps the tab branches in [navigationShell].
@@ -53,8 +55,8 @@ class AppShell extends ConsumerWidget {
             label: 'Saved',
           ),
           NavigationDestination(
-            icon: Icon(LucideIcons.layoutDashboard),
-            label: 'Dashboard',
+            icon: Icon(LucideIcons.megaphone),
+            label: 'Host',
           ),
           NavigationDestination(
             icon: Icon(LucideIcons.circleUser),

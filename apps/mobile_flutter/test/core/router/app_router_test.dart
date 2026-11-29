@@ -75,7 +75,7 @@ void main() {
     expect(find.byType(SavedScreen), findsOneWidget);
     expect(router.routeInformationProvider.value.uri.path, AppRoutes.saved);
 
-    await tester.tap(find.text('Dashboard'));
+    await tester.tap(find.text('Host'));
     await tester.pumpAndSettle();
     expect(router.routeInformationProvider.value.uri.path, AppRoutes.dashboard);
 

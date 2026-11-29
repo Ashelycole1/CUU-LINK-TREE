@@ -119,7 +119,7 @@ class _Account extends ConsumerWidget {
                         Expanded(
                           child: FilledButton(
                             onPressed: () => context.go(AppRoutes.dashboard),
-                            child: const Text('My events'),
+                            child: const Text('Host dashboard'),
                           ),
                         ),
                         const SizedBox(width: AppSpacing.md),
