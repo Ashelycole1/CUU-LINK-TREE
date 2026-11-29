@@ -6,7 +6,9 @@ plugins {
 
 android {
     namespace = "app.eventtree.event_tree"
-    compileSdk = flutter.compileSdkVersion
+    // flutter_local_notifications and androidx.core 1.19 need API 37 to
+    // compile against. This does not change which phones can install it.
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
