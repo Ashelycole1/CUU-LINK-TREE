@@ -12,6 +12,7 @@ import 'package:event_tree/data/models/profile.dart';
 import 'package:event_tree/data/models/theme_preset.dart';
 import 'package:event_tree/data/repositories/pages_repository.dart';
 import 'package:event_tree/features/dashboard/application/dashboard_providers.dart';
+import 'package:event_tree/features/dashboard/presentation/widgets/page_details_editor.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -22,7 +23,7 @@ final FutureProvider<List<ThemePresetDto>> themesProvider =
       (ref) => ref.watch(pagesRepositoryProvider).getThemes(),
     );
 
-/// How a host's page looks: picture, theme and button shape.
+/// The host's page: picture, details, theme, button shape and font.
 ///
 /// Each choice is shown as the thing it produces — a real event button
 /// in that style, a real swatch in those colours — rather than as a
@@ -78,6 +79,9 @@ class _EditorState extends ConsumerState<_Editor> {
           onPick: () => unawaited(_pickAvatar()),
         ),
         const SizedBox(height: AppSpacing.xl),
+        const _Heading('Details'),
+        PageDetailsEditor(profile: _profile),
+        const SizedBox(height: AppSpacing.xl),
         const _Heading('Theme'),
         themes.when(
           loading: () => const Padding(
@@ -92,6 +96,23 @@ class _EditorState extends ConsumerState<_Editor> {
             presets: presets,
             selected: _profile.appearance.themeId,
             onPick: (preset) => unawaited(_apply({'themeId': preset.id})),
+          ),
+        ),
+        const SizedBox(height: AppSpacing.lg),
+        _CustomColour(
+          selected: _profile.appearance.themeId == 'custom'
+              ? _profile.appearance.colors.background
+              : null,
+          onPick: (hex) => unawaited(
+            _apply({
+              'themeId': 'custom',
+              // Sending colours tells the server they were customised,
+              // as the web does: only the background changes.
+              'colors': {
+                ..._profile.appearance.colors.toJson(),
+                'background': hex,
+              },
+            }),
           ),
         ),
         const SizedBox(height: AppSpacing.xl),
@@ -280,6 +301,116 @@ class _Themes extends StatelessWidget {
         ),
     ],
   );
+}
+
+/// "Your own": a background colour of the host's choosing.
+///
+/// A row of ready colours rather than a full picker (plan §2 keeps the
+/// package list short), plus a box for an exact hex code.
+class _CustomColour extends StatefulWidget {
+  const new({required this.selected, required this.onPick});
+
+  /// The custom background in use, or null when a preset theme is.
+  final String? selected;
+  final ValueChanged<String> onPick;
+
+  static const List<String> choices = [
+    '#121212',
+    '#1E3A8A',
+    '#0F766E',
+    '#166534',
+    '#7C2D12',
+    '#9F1239',
+    '#6B21A8',
+    '#334155',
+    '#F5F0E6',
+    '#FDE68A',
+  ];
+
+  @override
+  State<_CustomColour> createState() => _CustomColourState();
+}
+
+class _CustomColourState extends State<_CustomColour> {
+  final _hex = TextEditingController();
+  String? _problem;
+
+  @override
+  void dispose() {
+    _hex.dispose();
+    super.dispose();
+  }
+
+  void _submit(String raw) {
+    final value = raw.trim().replaceFirst('#', '');
+    if (!RegExp(r'^[0-9a-fA-F]{6}$').hasMatch(value)) {
+      setState(() => _problem = 'Use six hex digits, like 1E3A8A.');
+      return;
+    }
+    setState(() => _problem = null);
+    widget.onPick('#${value.toUpperCase()}');
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final selected = widget.selected?.toUpperCase();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text('Your own colour', style: AppType.title),
+        const SizedBox(height: AppSpacing.md),
+        Wrap(
+          spacing: AppSpacing.sm,
+          runSpacing: AppSpacing.sm,
+          children: [
+            for (final hex in _CustomColour.choices)
+              Semantics(
+                button: true,
+                selected: hex == selected,
+                label: 'Background $hex',
+                excludeSemantics: true,
+                child: InkResponse(
+                  onTap: () => widget.onPick(hex),
+                  radius: 24,
+                  child: Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: parseHexColor(hex, context.colors.surface),
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: hex == selected
+                            ? context.colors.text
+                            : context.colors.border,
+                        width: hex == selected ? 3 : 1,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.md),
+        TextField(
+          controller: _hex,
+          autocorrect: false,
+          textCapitalization: TextCapitalization.characters,
+          decoration: InputDecoration(
+            labelText: 'Or an exact colour',
+            hintText: selected ?? '#1E3A8A',
+            errorText: _problem,
+            prefixIcon: const Icon(LucideIcons.palette, size: 18),
+            suffixIcon: IconButton(
+              tooltip: 'Use this colour',
+              icon: const Icon(LucideIcons.check, size: 18),
+              onPressed: () => _submit(_hex.text),
+            ),
+          ),
+          onSubmitted: _submit,
+        ),
+      ],
+    );
+  }
 }
 
 /// The four button shapes, each drawn as a real event button.
