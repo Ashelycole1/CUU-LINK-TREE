@@ -39,6 +39,14 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
+          # Keeps Gradle's downloads between runs, so Maven Central's rate
+          # limit (429 Too Many Requests) rarely gets a chance to fail us.
+          cache: gradle
+          cache-dependency-path: |
+            apps/mobile_flutter/android/*.gradle*
+            apps/mobile_flutter/android/app/*.gradle*
+            apps/mobile_flutter/android/gradle/wrapper/gradle-wrapper.properties
+            apps/mobile_flutter/pubspec.lock
 
       - uses: subosito/flutter-action@v2
         with:
@@ -65,7 +73,14 @@ jobs:
         run: flutter test --test-randomize-ordering-seed random
 
       - name: Build debug APK
-        run: flutter build apk --debug
+        # Retried because Maven Central sometimes answers 429 on a cold cache.
+        run: |
+          for attempt in 1 2 3; do
+            flutter build apk --debug && exit 0
+            echo "Build failed (attempt $attempt); Maven may be rate limiting, retrying in 60s"
+            sleep 60
+          done
+          exit 1
 
       - uses: actions/upload-artifact@v4
         with:
@@ -103,6 +118,14 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
+          # Keeps Gradle's downloads between runs, so Maven Central's rate
+          # limit (429 Too Many Requests) rarely gets a chance to fail us.
+          cache: gradle
+          cache-dependency-path: |
+            apps/mobile_flutter/android/*.gradle*
+            apps/mobile_flutter/android/app/*.gradle*
+            apps/mobile_flutter/android/gradle/wrapper/gradle-wrapper.properties
+            apps/mobile_flutter/pubspec.lock
 
       - uses: subosito/flutter-action@v2
         with:
@@ -117,10 +140,13 @@ jobs:
         run: dart run build_runner build
 
       - name: Build release APK
-        run: >-
-          flutter build apk --release
-          --dart-define=API_BASE_URL=$LIVE_URL
-          --android-project-arg=appLinkHost=$LIVE_HOST
+        run: |
+          for attempt in 1 2 3; do
+            flutter build apk --release --dart-define=API_BASE_URL=$LIVE_URL --android-project-arg=appLinkHost=$LIVE_HOST && exit 0
+            echo "Build failed (attempt $attempt); Maven may be rate limiting, retrying in 60s"
+            sleep 60
+          done
+          exit 1
 
       - name: Publish to the android-preview release
         env:
