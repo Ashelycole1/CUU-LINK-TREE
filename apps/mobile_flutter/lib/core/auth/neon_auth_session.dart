@@ -116,6 +116,27 @@ class NeonAuthSession {
     );
   }
 
+  /// Emails a code for setting a new password.
+  ///
+  /// The server answers the same whether or not [email] has an account,
+  /// so this never tells anyone which addresses are signed up.
+  Future<void> sendResetCode(String email) async {
+    await _call('POST', '/forget-password/email-otp', body: {'email': email});
+  }
+
+  /// Sets a new [password] for [email] using the emailed [otp].
+  Future<void> resetPassword({
+    required String email,
+    required String otp,
+    required String password,
+  }) async {
+    await _call(
+      'POST',
+      '/email-otp/reset-password',
+      body: {'email': email, 'otp': otp, 'password': password},
+    );
+  }
+
   /// Signs in with an email and a password.
   Future<AuthUser> signIn({
     required String email,

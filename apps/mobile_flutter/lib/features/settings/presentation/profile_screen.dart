@@ -3,8 +3,8 @@ import 'dart:async';
 import 'package:event_tree/core/router/app_router.dart';
 import 'package:event_tree/core/theme/theme_mode.dart';
 import 'package:event_tree/core/theme/tokens.dart';
+import 'package:event_tree/core/widgets/app_logo.dart';
 import 'package:event_tree/core/widgets/async_view.dart';
-import 'package:event_tree/core/widgets/brand_mark.dart';
 import 'package:event_tree/data/providers/auth_providers.dart';
 import 'package:event_tree/features/settings/presentation/widgets/activity_card.dart';
 import 'package:event_tree/features/settings/presentation/widgets/settings_tile.dart';
@@ -72,8 +72,8 @@ class ProfileScreen extends ConsumerWidget {
                 icon: LucideIcons.info,
                 title: 'Event Tree',
                 subtitle:
-                    'Events at Cavendish University Uganda, in one place. '
-                    'Built by students, for students.',
+                    'Every event near you, in one place. Find it, save it, '
+                    'never miss the start.',
               ),
             ],
           ),
@@ -179,7 +179,7 @@ class _SignedOut extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const BrandMark(size: 40),
+            const AppLogo(size: 44),
             const SizedBox(height: AppSpacing.md),
             const Text('Make Event Tree yours', style: AppType.heading),
             const SizedBox(height: AppSpacing.xs),

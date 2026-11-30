@@ -80,14 +80,24 @@ Dio offlineApiDio() =>
 ///
 /// Hands back the scope rather than a list of overrides because
 /// flutter_riverpod 3 does not export the `Override` type. Pass
-/// [notifications] to watch what a screen would have scheduled.
+/// [notifications] to watch what a screen would have scheduled, and
+/// [authDio] to answer the sign-in server's calls too.
 Widget withFakeApi(
   Dio dio, {
   required Widget child,
   NotificationService? notifications,
   AuthUser? signedInAs,
+  Dio? authDio,
 }) => ProviderScope(
   overrides: [
+    if (authDio != null)
+      neonAuthSessionProvider.overrideWithValue(
+        NeonAuthSession(
+          origin: testOrigin,
+          store: MemorySessionStore(),
+          dio: authDio,
+        ),
+      ),
     if (signedInAs != null)
       authProvider.overrideWith(() => FakeAuth(signedInAs)),
     dioProvider.overrideWithValue(dio),

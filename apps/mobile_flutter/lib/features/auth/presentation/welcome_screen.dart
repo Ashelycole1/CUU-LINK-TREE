@@ -2,7 +2,8 @@ import 'dart:async';
 
 import 'package:event_tree/core/router/app_router.dart';
 import 'package:event_tree/core/theme/tokens.dart';
-import 'package:event_tree/core/widgets/brand_mark.dart';
+import 'package:event_tree/core/widgets/app_logo.dart';
+import 'package:event_tree/core/widgets/entrance.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -31,12 +32,12 @@ class WelcomeScreen extends StatefulWidget {
 }
 
 class _WelcomeScreenState extends State<WelcomeScreen> {
-  static const List<(IconData, String, String)> _cards = [
+  static const List<(IconData?, String, String)> _cards = [
     (
-      LucideIcons.compass,
-      'Everything on at Cavendish',
-      'Club nights, talks, matches and fairs from every host, in one '
-          'feed. Live ones pulse.',
+      null,
+      'Every event near you',
+      'Club nights, talks, matches, meetups and fairs from every host, in '
+          'one feed. Live ones pulse.',
     ),
     (
       LucideIcons.bellRing,
@@ -79,10 +80,29 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
           children: [
             Row(
               children: [
-                const BrandMark(size: 36),
-                const SizedBox(width: AppSpacing.sm),
-                const Text('Event Tree', style: AppType.heading),
+                Flexible(
+                  child: AnimatedOpacity(
+                    // The first card already shows the big logo.
+                    opacity: _page == 0 ? 0 : 1,
+                    duration: AppMotion.normal,
+                    child: const Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        AppLogo(size: 32),
+                        SizedBox(width: AppSpacing.sm),
+                        Flexible(
+                          child: Text(
+                            'Event Tree',
+                            style: AppType.heading,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
                 const Spacer(),
+                const ThemeToggle(),
                 TextButton(
                   onPressed: () => unawaited(_leave(AppRoutes.discover)),
                   child: const Text('Skip'),
@@ -94,30 +114,63 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                 controller: _pages,
                 itemCount: _cards.length,
                 onPageChanged: (page) => setState(() => _page = page),
-                itemBuilder: (context, index) => _Card(card: _cards[index]),
+                itemBuilder: (context, index) => AnimatedBuilder(
+                  animation: _pages,
+                  builder: (context, child) {
+                    final page =
+                        _pages.hasClients && _pages.position.haveDimensions
+                        ? _pages.page ?? _page.toDouble()
+                        : _page.toDouble();
+                    final distance = (page - index).clamp(-1.0, 1.0);
+                    return Opacity(
+                      opacity: 1 - distance.abs() * 0.6,
+                      child: Transform.scale(
+                        scale: 1 - distance.abs() * 0.12,
+                        child: Transform.rotate(
+                          angle: distance * -0.06,
+                          child: child,
+                        ),
+                      ),
+                    );
+                  },
+                  child: _Card(card: _cards[index]),
+                ),
               ),
             ),
             _Dots(count: _cards.length, current: _page),
             const SizedBox(height: AppSpacing.xl),
-            SizedBox(
-              height: AppSpacing.touch + 4,
-              child: FilledButton(
-                onPressed: () => unawaited(_leave(AppRoutes.signUp)),
-                child: const Text('Create an account'),
+            Entrance(
+              index: 3,
+              child: PressScale(
+                child: SizedBox(
+                  height: AppSpacing.touch + 4,
+                  child: FilledButton(
+                    onPressed: () => unawaited(_leave(AppRoutes.signUp)),
+                    child: const Text('Create an account'),
+                  ),
+                ),
               ),
             ),
             const SizedBox(height: AppSpacing.md),
-            SizedBox(
-              height: AppSpacing.touch + 4,
-              child: OutlinedButton(
-                onPressed: () => unawaited(_leave(AppRoutes.signIn)),
-                child: const Text('I have an account'),
+            Entrance(
+              index: 4,
+              child: PressScale(
+                child: SizedBox(
+                  height: AppSpacing.touch + 4,
+                  child: OutlinedButton(
+                    onPressed: () => unawaited(_leave(AppRoutes.signIn)),
+                    child: const Text('I have an account'),
+                  ),
+                ),
               ),
             ),
             const SizedBox(height: AppSpacing.sm),
-            TextButton(
-              onPressed: () => unawaited(_leave(AppRoutes.discover)),
-              child: const Text('Just browse for now'),
+            Entrance(
+              index: 5,
+              child: TextButton(
+                onPressed: () => unawaited(_leave(AppRoutes.discover)),
+                child: const Text('Just browse for now'),
+              ),
             ),
           ],
         ),
@@ -126,11 +179,12 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
   );
 }
 
-/// One swipe card: a big icon in a glowing ring, a heading and a line.
+/// One swipe card: the logo or a big icon in a glowing ring, a heading
+/// and a line.
 class _Card extends StatelessWidget {
   const new({required this.card});
 
-  final (IconData, String, String) card;
+  final (IconData?, String, String) card;
 
   @override
   Widget build(BuildContext context) {
@@ -138,28 +192,48 @@ class _Card extends StatelessWidget {
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        Container(
-          width: 140,
-          height: 140,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: context.colors.accent.withValues(alpha: 0.14),
-            boxShadow: [
-              BoxShadow(
-                color: context.colors.accent.withValues(alpha: 0.25),
-                blurRadius: 48,
-              ),
-            ],
+        if (icon == null) ...[
+          const PopIn(child: AppLogo(size: 132, glow: true)),
+          const SizedBox(height: AppSpacing.lg),
+          Text(
+            'Event Tree',
+            style: AppType.heading.copyWith(color: context.colors.accentInk),
           ),
-          child: Icon(icon, size: 56, color: context.colors.accentInk),
-        ),
+        ] else
+          PopIn(
+            child: Container(
+              width: 140,
+              height: 140,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: context.colors.accent.withValues(alpha: 0.14),
+                boxShadow: [
+                  BoxShadow(
+                    color: context.colors.accent.withValues(alpha: 0.25),
+                    blurRadius: 48,
+                  ),
+                ],
+              ),
+              child: Icon(icon, size: 56, color: context.colors.accentInk),
+            ),
+          ),
         const SizedBox(height: AppSpacing.xxl),
-        Text(title, style: AppType.display, textAlign: TextAlign.center),
+        Entrance(
+          index: 2,
+          child: Text(
+            title,
+            style: AppType.display,
+            textAlign: TextAlign.center,
+          ),
+        ),
         const SizedBox(height: AppSpacing.md),
-        Text(
-          line,
-          textAlign: TextAlign.center,
-          style: AppType.body.copyWith(color: context.colors.textMuted),
+        Entrance(
+          index: 4,
+          child: Text(
+            line,
+            textAlign: TextAlign.center,
+            style: AppType.body.copyWith(color: context.colors.textMuted),
+          ),
         ),
       ],
     );

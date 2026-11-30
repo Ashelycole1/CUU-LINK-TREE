@@ -5,6 +5,7 @@ import { AnalyticsAdmin } from "./pages/admin/AnalyticsAdmin";
 import { AppearanceAdmin } from "./pages/admin/AppearanceAdmin";
 import { EventsAdmin } from "./pages/admin/EventsAdmin";
 import { Join } from "./pages/auth/Join";
+import { Forgot } from "./pages/auth/Forgot";
 import { Login } from "./pages/auth/Login";
 import { Signup } from "./pages/auth/Signup";
 import { Landing } from "./pages/Landing";
@@ -25,6 +26,7 @@ export function App() {
       <Route path="/" element={<Landing />} />
       <Route path="/login" element={<Login />} />
       <Route path="/signup" element={<Signup />} />
+      <Route path="/forgot" element={<Forgot />} />
       <Route
         path="/admin"
         element={

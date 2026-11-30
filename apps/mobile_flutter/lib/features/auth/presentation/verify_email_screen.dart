@@ -3,16 +3,14 @@ import 'dart:async';
 import 'package:event_tree/core/network/api_error.dart';
 import 'package:event_tree/core/router/app_router.dart';
 import 'package:event_tree/core/theme/tokens.dart';
-import 'package:event_tree/core/widgets/brand_mark.dart';
+import 'package:event_tree/core/widgets/app_logo.dart';
+import 'package:event_tree/core/widgets/entrance.dart';
 import 'package:event_tree/data/providers/auth_providers.dart';
+import 'package:event_tree/features/auth/presentation/widgets/code_boxes.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-
-/// How many digits the emailed code has.
-const int codeLength = 6;
 
 /// How long before another code can be asked for.
 const Duration resendWait = Duration(seconds: 30);
@@ -160,170 +158,82 @@ class _VerifyEmailScreenState extends ConsumerState<VerifyEmailScreen> {
             AppSpacing.xxl,
           ),
           children: [
-            const BrandMark(size: 56),
-            const SizedBox(height: AppSpacing.lg),
-            Semantics(
-              header: true,
-              child: const Text('Check your email', style: AppType.display),
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            Text.rich(
-              TextSpan(
-                children: [
-                  const TextSpan(text: 'Enter the 6-digit code we sent to '),
-                  TextSpan(
-                    text: widget.email,
-                    style: TextStyle(
-                      color: context.colors.text,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  const TextSpan(text: '. It lasts 15 minutes.'),
-                ],
+            for (final (index, child) in <Widget>[
+              const PopIn(child: AppLogo()),
+              const SizedBox(height: AppSpacing.lg),
+              Semantics(
+                header: true,
+                child: const Text('Check your email', style: AppType.display),
               ),
-              style: AppType.body.copyWith(color: context.colors.textMuted),
-            ),
-            const SizedBox(height: AppSpacing.xl),
-            _CodeBoxes(
-              controller: _code,
-              focus: _focus,
-              busy: _busy,
-              error: _error != null,
-              onChanged: _typed,
-            ),
-            const SizedBox(height: AppSpacing.lg),
-            if (_busy)
-              Row(
-                children: [
-                  const SizedBox.square(
-                    dimension: 16,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  ),
-                  const SizedBox(width: AppSpacing.sm),
-                  Text(
-                    widget.claim == null
-                        ? 'Checking…'
-                        : 'Checking, then making your page…',
-                    style: AppType.body,
-                  ),
-                ],
-              ),
-            if (_error != null)
-              Text(
-                _error!,
-                style: AppType.body.copyWith(color: context.colors.danger),
-              ),
-            if (_note != null && _error == null && !_busy)
-              Text(
-                _note!,
-                style: AppType.body.copyWith(color: context.colors.success),
-              ),
-            const SizedBox(height: AppSpacing.lg),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: TextButton.icon(
-                onPressed: _wait > 0 || _busy ? null : _resend,
-                icon: const Icon(LucideIcons.rotateCw, size: 16),
-                label: Text(
-                  _wait > 0
-                      ? 'Send a new code in ${_wait}s'
-                      : 'Send a new code',
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// Six boxes over one hidden field, so typing, pasting and the phone's
-/// one-time-code autofill all work like a normal text field.
-class _CodeBoxes extends StatelessWidget {
-  const new({
-    required this.controller,
-    required this.focus,
-    required this.busy,
-    required this.error,
-    required this.onChanged,
-  });
-
-  final TextEditingController controller;
-  final FocusNode focus;
-  final bool busy;
-  final bool error;
-  final ValueChanged<String> onChanged;
-
-  @override
-  Widget build(BuildContext context) => SizedBox(
-    height: 56,
-    child: Stack(
-      children: [
-        Opacity(
-          opacity: 0,
-          child: TextField(
-            controller: controller,
-            focusNode: focus,
-            autofocus: true,
-            enabled: !busy,
-            keyboardType: TextInputType.number,
-            autofillHints: const [AutofillHints.oneTimeCode],
-            inputFormatters: [
-              FilteringTextInputFormatter.digitsOnly,
-              LengthLimitingTextInputFormatter(codeLength),
-            ],
-            onChanged: onChanged,
-            decoration: const InputDecoration(labelText: 'Code'),
-          ),
-        ),
-        Positioned.fill(
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: focus.requestFocus,
-            child: ListenableBuilder(
-              listenable: Listenable.merge([controller, focus]),
-              builder: (context, _) => ExcludeSemantics(
-                child: Row(
+              const SizedBox(height: AppSpacing.sm),
+              Text.rich(
+                TextSpan(
                   children: [
-                    for (var i = 0; i < codeLength; i++) ...[
-                      if (i > 0) const SizedBox(width: AppSpacing.sm),
-                      Expanded(child: _box(context, i)),
-                    ],
+                    const TextSpan(text: 'Enter the 6-digit code we sent to '),
+                    TextSpan(
+                      text: widget.email,
+                      style: TextStyle(
+                        color: context.colors.text,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const TextSpan(text: '. It lasts 15 minutes.'),
                   ],
                 ),
+                style: AppType.body.copyWith(color: context.colors.textMuted),
               ),
-            ),
-          ),
+              const SizedBox(height: AppSpacing.xl),
+              CodeBoxes(
+                controller: _code,
+                focus: _focus,
+                busy: _busy,
+                error: _error != null,
+                onChanged: _typed,
+              ),
+              const SizedBox(height: AppSpacing.lg),
+              if (_busy)
+                Row(
+                  children: [
+                    const SizedBox.square(
+                      dimension: 16,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    ),
+                    const SizedBox(width: AppSpacing.sm),
+                    Text(
+                      widget.claim == null
+                          ? 'Checking…'
+                          : 'Checking, then making your page…',
+                      style: AppType.body,
+                    ),
+                  ],
+                ),
+              if (_error != null)
+                Text(
+                  _error!,
+                  style: AppType.body.copyWith(color: context.colors.danger),
+                ),
+              if (_note != null && _error == null && !_busy)
+                Text(
+                  _note!,
+                  style: AppType.body.copyWith(color: context.colors.success),
+                ),
+              const SizedBox(height: AppSpacing.lg),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton.icon(
+                  onPressed: _wait > 0 || _busy ? null : _resend,
+                  icon: const Icon(LucideIcons.rotateCw, size: 16),
+                  label: Text(
+                    _wait > 0
+                        ? 'Send a new code in ${_wait}s'
+                        : 'Send a new code',
+                  ),
+                ),
+              ),
+            ].indexed)
+              Entrance(index: index, child: child),
+          ],
         ),
-      ],
-    ),
-  );
-
-  Widget _box(BuildContext context, int index) {
-    final text = controller.text;
-    final filled = index < text.length;
-    final current =
-        focus.hasFocus && index == text.length.clamp(0, codeLength - 1);
-    final border = error
-        ? context.colors.danger
-        : current
-        ? context.colors.accent
-        : filled
-        ? context.colors.borderStrong
-        : context.colors.border;
-    return AnimatedContainer(
-      duration: AppMotion.fast,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: context.colors.surface,
-        borderRadius: BorderRadius.circular(AppRadii.lg),
-        border: Border.all(color: border, width: current ? 2 : 1),
-      ),
-      child: AnimatedScale(
-        scale: filled ? 1 : 0.6,
-        duration: AppMotion.fast,
-        child: Text(filled ? text[index] : '', style: AppType.heading),
       ),
     );
   }

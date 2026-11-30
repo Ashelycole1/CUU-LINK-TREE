@@ -30,6 +30,8 @@
 .field-status.bad { color: var(--danger); }
 .auth-switch { margin: 24px 0 0; text-align: center; color: var(--ink-2); }
 .auth-switch a { font-weight: 700; color: var(--text); }
+.auth-forgot { align-self: flex-end; margin-top: -8px; font-size: 14px; font-weight: 700; color: var(--ink-2); }
+.auth-forgot:hover { color: var(--text); }
 @media (max-width: 480px) {
   .auth-card { padding: 24px 0; box-shadow: none; }
   .auth-form h1 { font-size: 30px; }
@@ -51,4 +53,29 @@
   .auth-side-frame { border-radius: var(--radius-lg); overflow: hidden; background: var(--bg-elevated); box-shadow: 0 0 0 1px var(--border), var(--art-shadow); }
   .auth-side-page { height: min(560px, 62vh); overflow: hidden; }
   .auth-side-caption { margin: 0; max-width: 46ch; font-size: 17px; line-height: 1.5; color: var(--text-muted); }
+}
+
+/* Motion: the logo pops, each line of the form rises in turn, the main button gives when pressed. */
+@media (prefers-reduced-motion: no-preference) {
+  .auth-card > :first-child { animation: logo-pop 700ms cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+  .auth-form > * { animation: rise-in 420ms var(--ease-out) both; }
+  .auth-form > :nth-child(1) { animation-delay: 60ms; }
+  .auth-form > :nth-child(2) { animation-delay: 120ms; }
+  .auth-form > :nth-child(3) { animation-delay: 180ms; }
+  .auth-form > :nth-child(4) { animation-delay: 240ms; }
+  .auth-form > :nth-child(5) { animation-delay: 300ms; }
+  .auth-form > :nth-child(6) { animation-delay: 360ms; }
+  .auth-form > :nth-child(7) { animation-delay: 420ms; }
+  .auth-form > :nth-child(n + 8) { animation-delay: 480ms; }
+  .auth-form .form-error { animation: shake 360ms ease both; }
+  .auth-form .btn { transition: transform 150ms var(--ease-out), box-shadow 150ms var(--ease-out); }
+  .auth-form .btn:not(:disabled):hover { transform: translateY(-1px); box-shadow: 0 6px 20px color-mix(in srgb, var(--accent, #FFC72C) 35%, transparent); }
+  .auth-form .btn:not(:disabled):active { transform: scale(0.97); }
+  .auth-form input:focus { transition: box-shadow 150ms ease; }
+}
+@keyframes logo-pop { from { opacity: 0; transform: scale(0.5); } }
+@keyframes rise-in { from { opacity: 0; transform: translateY(14px); } }
+@keyframes shake {
+  20%, 60% { transform: translateX(-6px); }
+  40%, 80% { transform: translateX(6px); }
 }

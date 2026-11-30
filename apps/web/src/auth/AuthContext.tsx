@@ -18,6 +18,10 @@ interface AuthState {
   /** Checks the emailed code and signs the person in. */
   verifyEmail: (input: { email: string; otp: string }) => Promise<MeDTO>;
   resendCode: (email: string) => Promise<void>;
+  /** Emails a code for setting a new password. Answers the same whether or not the address has an account. */
+  sendResetCode: (email: string) => Promise<void>;
+  /** Sets a new password with the emailed code, then signs in with it. */
+  resetPassword: (input: { email: string; otp: string; password: string }) => Promise<MeDTO>;
   claim: (input: ClaimPageInput) => Promise<UserDTO>;
   logout: () => Promise<void>;
 }
@@ -55,8 +59,16 @@ function emailOtp() {
     emailOtp: {
       verifyEmail(input: { email: string; otp: string }): AuthResult;
       sendVerificationOtp(input: { email: string; type: "email-verification" }): AuthResult;
+      resetPassword(input: { email: string; otp: string; password: string }): AuthResult;
     };
   }).emailOtp;
+}
+
+/** The same plugin's `/forget-password/email-otp`, which emails a reset code. */
+function forgetPassword() {
+  return (authClient as unknown as {
+    forgetPassword: { emailOtp(input: { email: string }): AuthResult };
+  }).forgetPassword;
 }
 
 /** Holds the signed-in host. Sign-in is Neon Auth; the page is ours. */
@@ -124,6 +136,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await neon(() => emailOtp().sendVerificationOtp({ email, type: "email-verification" }), "Couldn't send a new code.");
   }, []);
 
+  const sendResetCode = useCallback(async (email: string) => {
+    await neon(() => forgetPassword().emailOtp({ email }), "Couldn't send a code.");
+  }, []);
+
+  const resetPassword = useCallback(
+    async (input: { email: string; otp: string; password: string }) => {
+      await neon(() => emailOtp().resetPassword(input), "Couldn't set a new password.");
+      return signIn({ email: input.email, password: input.password });
+    },
+    [signIn],
+  );
+
   const claim = useCallback(async (input: ClaimPageInput) => {
     const user = await api.claim(input);
     posthog.capture(ANALYTICS_EVENTS.usernameClaimed);
@@ -138,8 +162,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo(
-    () => ({ identity: me?.identity ?? null, user: me?.user ?? null, checking, signIn, signUp, verifyEmail, resendCode, claim, logout }),
-    [me, checking, signIn, signUp, verifyEmail, resendCode, claim, logout],
+    () => ({ identity: me?.identity ?? null, user: me?.user ?? null, checking, signIn, signUp, verifyEmail, resendCode, sendResetCode, resetPassword, claim, logout }),
+    [me, checking, signIn, signUp, verifyEmail, resendCode, sendResetCode, resetPassword, claim, logout],
   );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

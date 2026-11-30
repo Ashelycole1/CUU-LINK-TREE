@@ -3,6 +3,7 @@ import 'package:event_tree/core/analytics/analytics_observer.dart';
 import 'package:event_tree/core/analytics/posthog_analytics.dart';
 import 'package:event_tree/features/auth/presentation/account_screen.dart';
 import 'package:event_tree/features/auth/presentation/claim_username_screen.dart';
+import 'package:event_tree/features/auth/presentation/forgot_password_screen.dart';
 import 'package:event_tree/features/auth/presentation/verify_email_screen.dart';
 import 'package:event_tree/features/auth/presentation/welcome_screen.dart';
 import 'package:event_tree/features/dashboard/presentation/dashboard_screen.dart';
@@ -54,6 +55,9 @@ abstract final class AppRoutes {
 
   /// Entering the emailed sign-up code. Takes `?email=`.
   static const String verifyEmail = '/app/verify';
+
+  /// Setting a new password with an emailed code. Takes `?email=`.
+  static const String forgotPassword = '/app/forgot';
 
   /// Picking a handle, which creates the page (app only).
   static const String claimUsername = '/app/claim';
@@ -168,6 +172,13 @@ GoRouter buildAppRouter({
           from: state.uri.queryParameters['from'],
           claim: state.uri.queryParameters['claim'],
           pageName: state.uri.queryParameters['name'],
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.forgotPassword,
+        builder: (context, state) => ForgotPasswordScreen(
+          email: state.uri.queryParameters['email'],
+          from: state.uri.queryParameters['from'],
         ),
       ),
       GoRoute(

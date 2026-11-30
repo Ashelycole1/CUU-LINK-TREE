@@ -76,6 +76,22 @@ class AuthController extends AsyncNotifier<AuthState> {
   Future<void> resendCode(String email) =>
       ref.read(neonAuthSessionProvider).sendVerificationCode(email);
 
+  /// Emails a code for setting a new password.
+  Future<void> sendResetCode(String email) =>
+      ref.read(neonAuthSessionProvider).sendResetCode(email);
+
+  /// Sets a new password with the emailed code, then signs in with it.
+  Future<void> resetPassword({
+    required String email,
+    required String otp,
+    required String password,
+  }) async {
+    await ref
+        .read(neonAuthSessionProvider)
+        .resetPassword(email: email, otp: otp, password: password);
+    await signIn(email: email, password: password);
+  }
+
   /// Signs in with an email and a password.
   Future<void> signIn({required String email, required String password}) async {
     await ref

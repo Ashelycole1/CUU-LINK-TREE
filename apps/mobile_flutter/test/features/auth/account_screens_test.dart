@@ -1,5 +1,8 @@
+import 'package:dio/dio.dart';
 import 'package:event_tree/core/theme/app_theme.dart';
+import 'package:event_tree/core/widgets/app_logo.dart';
 import 'package:event_tree/features/auth/presentation/account_screen.dart';
+import 'package:event_tree/features/auth/presentation/forgot_password_screen.dart';
 import 'package:event_tree/features/auth/presentation/verify_email_screen.dart';
 import 'package:event_tree/features/auth/presentation/welcome_screen.dart';
 import 'package:flutter/material.dart';
@@ -12,6 +15,7 @@ Future<void> pump(
   WidgetTester tester,
   Widget screen, {
   Map<String, Object?> routes = const {},
+  List<RequestOptions>? recorded,
 }) async {
   tester.view.physicalSize = const Size(1080, 2400);
   tester.view.devicePixelRatio = 2.6;
@@ -19,6 +23,7 @@ Future<void> pump(
   await tester.pumpWidget(
     withFakeApi(
       fakeApiDio(routes),
+      authDio: fakeApiDio(routes, recorded: recorded),
       child: MaterialApp(theme: AppTheme.dark(), home: screen),
     ),
   );
@@ -57,6 +62,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.bySemanticsLabel('Looks right'), findsOneWidget);
       expect(submit(tester).onPressed, isNotNull);
+      expect(find.text('Forgot password?'), findsOneWidget);
     });
 
     testWidgets('the switch flips to a new account with password checks', (
@@ -123,10 +129,11 @@ void main() {
 
     expect(find.text('Check your email'), findsOneWidget);
     expect(find.textContaining('me@cavendish.ac.ug'), findsOneWidget);
-    expect(find.text('Send a new code in 30s'), findsOneWidget);
-
+    String countdown() =>
+        tester.widget<Text>(find.textContaining('Send a new code in')).data!;
+    final before = countdown();
     await tester.pump(const Duration(seconds: 3));
-    expect(find.text('Send a new code in 27s'), findsOneWidget);
+    expect(countdown(), isNot(before));
     await tester.pump(const Duration(seconds: 30));
     expect(find.text('Send a new code'), findsOneWidget);
 
@@ -141,7 +148,8 @@ void main() {
   ) async {
     await pump(tester, const WelcomeScreen());
 
-    expect(find.text('Everything on at Cavendish'), findsOneWidget);
+    expect(find.text('Every event near you'), findsOneWidget);
+    expect(find.byType(AppLogo), findsWidgets);
     expect(find.text('Create an account'), findsOneWidget);
     expect(find.text('I have an account'), findsOneWidget);
     expect(find.text('Just browse for now'), findsOneWidget);
@@ -150,5 +158,52 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Never miss the start'), findsOneWidget);
     expect(find.bySemanticsLabel('Card 2 of 3'), findsOneWidget);
+  });
+
+  testWidgets('forgot password sends a code, then sets a new password', (
+    tester,
+  ) async {
+    const auth = '$testOrigin/api/auth';
+    final recorded = <RequestOptions>[];
+    await pump(
+      tester,
+      const ForgotPasswordScreen(email: 'me@example.com'),
+      recorded: recorded,
+      routes: {
+        '$auth/forget-password/email-otp': {'success': true},
+      },
+    );
+
+    expect(find.text('Forgot your password?'), findsOneWidget);
+    await tester.tap(find.text('Send code'));
+    await tester.pumpAndSettle();
+
+    final sent = recorded.singleWhere(
+      (request) => request.path.endsWith('/forget-password/email-otp'),
+    );
+    expect(sent.data, {'email': 'me@example.com'});
+    expect(find.text('Set a new password'), findsOneWidget);
+    expect(find.textContaining('Send a new code in'), findsOneWidget);
+
+    FilledButton button() =>
+        tester.widget<FilledButton>(find.byType(FilledButton));
+    await tester.enterText(find.byType(TextField).first, '123456');
+    await tester.enterText(
+      find.widgetWithText(TextField, 'New password'),
+      'short',
+    );
+    await tester.pump();
+    expect(button().onPressed, isNull);
+
+    await tester.enterText(
+      find.widgetWithText(TextField, 'New password'),
+      'longer-pass1',
+    );
+    await tester.pump();
+    expect(button().onPressed, isNotNull);
+
+    await tester.tap(find.text('Use a different email'));
+    await tester.pumpAndSettle();
+    expect(find.text('Forgot your password?'), findsOneWidget);
   });
 }

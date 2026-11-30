@@ -6,9 +6,11 @@ import 'package:event_tree/core/config/env.dart';
 import 'package:event_tree/core/network/api_error.dart';
 import 'package:event_tree/core/router/app_router.dart';
 import 'package:event_tree/core/theme/tokens.dart';
-import 'package:event_tree/core/widgets/brand_mark.dart';
+import 'package:event_tree/core/widgets/app_logo.dart';
+import 'package:event_tree/core/widgets/entrance.dart';
 import 'package:event_tree/data/providers/auth_providers.dart';
 import 'package:event_tree/data/repositories/auth_repository.dart';
+import 'package:event_tree/features/auth/presentation/widgets/password_checks.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -222,6 +224,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
           tooltip: 'Close',
           onPressed: _browse,
         ),
+        actions: const [ThemeToggle()],
       ),
       body: SafeArea(
         child: AutofillGroup(
@@ -233,29 +236,32 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
               AppSpacing.xxl,
             ),
             children: [
-              _Header(joining: _joining, host: _host),
-              const SizedBox(height: AppSpacing.xl),
-              _ModeSwitch(mode: _mode, onChanged: _switchTo),
-              const SizedBox(height: AppSpacing.xl),
-              ..._fields(context),
-              _Shake(key: ValueKey(_errors), child: _ErrorLine(_error)),
-              const SizedBox(height: AppSpacing.sm),
-              _SubmitButton(
-                label: _joining
-                    ? (_host ? 'Create my page' : 'Create account')
-                    : 'Log in',
-                busyLabel: _joining ? 'Creating…' : 'Logging in…',
-                busy: _busy,
-                enabled: _ready,
-                onPressed: () => unawaited(_submit()),
-              ),
-              const SizedBox(height: AppSpacing.lg),
-              Center(
-                child: TextButton(
-                  onPressed: _busy ? null : _browse,
-                  child: const Text('Not now, just browse'),
+              for (final (index, child) in <Widget>[
+                _Header(joining: _joining, host: _host),
+                const SizedBox(height: AppSpacing.xl),
+                _ModeSwitch(mode: _mode, onChanged: _switchTo),
+                const SizedBox(height: AppSpacing.xl),
+                ..._fields(context),
+                _Shake(key: ValueKey(_errors), child: _ErrorLine(_error)),
+                const SizedBox(height: AppSpacing.sm),
+                _SubmitButton(
+                  label: _joining
+                      ? (_host ? 'Create my page' : 'Create account')
+                      : 'Log in',
+                  busyLabel: _joining ? 'Creating…' : 'Logging in…',
+                  busy: _busy,
+                  enabled: _ready,
+                  onPressed: () => unawaited(_submit()),
                 ),
-              ),
+                const SizedBox(height: AppSpacing.lg),
+                Center(
+                  child: TextButton(
+                    onPressed: _busy ? null : _browse,
+                    child: const Text('Not now, just browse'),
+                  ),
+                ),
+              ].indexed)
+                Entrance(index: index, child: child),
             ],
           ),
         ),
@@ -279,7 +285,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
                 _Field(
                   controller: _name,
                   label: _host ? 'Page name' : 'Your name',
-                  hint: _host ? 'GDG Kampala' : 'Amina Nakato',
+                  hint: _host ? 'e.g. Sunset Run Club' : 'What people call you',
                   icon: _host ? LucideIcons.megaphone : LucideIcons.user,
                   capitalization: TextCapitalization.words,
                   autofill: _host
@@ -294,7 +300,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
     _Field(
       controller: _email,
       label: 'Email',
-      hint: 'you@cavendish.ac.ug',
+      hint: 'you@example.com',
       icon: LucideIcons.mail,
       keyboard: TextInputType.emailAddress,
       autofill: AutofillHints.email,
@@ -321,10 +327,32 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
       duration: AppMotion.normal,
       curve: AppMotion.easeOut,
       child: _joining
-          ? _PasswordChecks(password: _password.text)
-          : const SizedBox(width: double.infinity),
+          ? PasswordChecks(password: _password.text)
+          : Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: TextButton(
+                onPressed: _busy ? null : _forgot,
+                child: const Text('Forgot password?'),
+              ),
+            ),
     ),
   ];
+
+  void _forgot() {
+    final email = _email.text.trim();
+    final query = {
+      if (email.isNotEmpty) 'email': email,
+      if (widget.from != null) 'from': widget.from!,
+    };
+    unawaited(
+      context.push(
+        Uri(
+          path: AppRoutes.forgotPassword,
+          queryParameters: query.isEmpty ? null : query,
+        ).toString(),
+      ),
+    );
+  }
 
   Widget _handleField(BuildContext context) {
     final host = Env.apiBaseUrl.replaceFirst(RegExp('^https?://'), '');
@@ -395,7 +423,7 @@ class _Header extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const BrandMark(size: 56),
+        const PopIn(child: AppLogo()),
         const SizedBox(height: AppSpacing.lg),
         AnimatedSwitcher(
           duration: AppMotion.normal,
@@ -522,7 +550,8 @@ class _HostSwitch extends StatelessWidget {
         subtitle: Text(
           value
               ? 'You get a page with its own link to post events on.'
-              : 'For clubs, faculties and the guild. You can add one later.',
+              : 'For clubs, venues, teams and organisers. You can add one '
+                    'later.',
           style: AppType.caption.copyWith(color: context.colors.textMuted),
         ),
       ),
@@ -606,85 +635,6 @@ class _Tick extends StatelessWidget {
   );
 }
 
-/// What a new password still needs, ticking off as it is typed, over
-/// three bars that fill as it gets stronger.
-class _PasswordChecks extends StatelessWidget {
-  const new({required this.password});
-
-  final String password;
-
-  @override
-  Widget build(BuildContext context) {
-    final checks = [
-      ('At least 8 characters', password.length >= 8),
-      ('A letter', RegExp('[A-Za-z]').hasMatch(password)),
-      ('A number or symbol', RegExp('[^A-Za-z]').hasMatch(password)),
-    ];
-    final met = checks.where((check) => check.$2).length;
-    final colour = switch (met) {
-      3 => context.colors.success,
-      2 => context.colors.accent,
-      _ => context.colors.danger,
-    };
-    return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpacing.lg),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              for (var i = 0; i < 3; i++) ...[
-                if (i > 0) const SizedBox(width: AppSpacing.xs),
-                Expanded(
-                  child: AnimatedContainer(
-                    duration: AppMotion.normal,
-                    height: 4,
-                    decoration: BoxDecoration(
-                      color: password.isNotEmpty && i < met
-                          ? colour
-                          : context.colors.border,
-                      borderRadius: BorderRadius.circular(AppRadii.pill),
-                    ),
-                  ),
-                ),
-              ],
-            ],
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          for (final (label, ok) in checks)
-            Padding(
-              padding: const EdgeInsets.only(top: AppSpacing.xs),
-              child: Row(
-                children: [
-                  AnimatedSwitcher(
-                    duration: AppMotion.fast,
-                    child: Icon(
-                      ok ? LucideIcons.circleCheck : LucideIcons.circle,
-                      key: ValueKey(ok),
-                      size: 14,
-                      color: ok
-                          ? context.colors.success
-                          : context.colors.textSubtle,
-                    ),
-                  ),
-                  const SizedBox(width: AppSpacing.sm),
-                  Text(
-                    label,
-                    style: AppType.caption.copyWith(
-                      color: ok
-                          ? context.colors.text
-                          : context.colors.textMuted,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-}
-
 /// Where a handle stands with the server.
 @immutable
 class _Handle {
@@ -741,29 +691,31 @@ class _SubmitButton extends StatelessWidget {
   final VoidCallback onPressed;
 
   @override
-  Widget build(BuildContext context) => SizedBox(
-    height: AppSpacing.touch + 4,
-    child: FilledButton(
-      onPressed: enabled && !busy ? onPressed : null,
-      child: AnimatedSwitcher(
-        duration: AppMotion.fast,
-        child: busy
-            ? Row(
-                key: const ValueKey('busy'),
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  SizedBox.square(
-                    dimension: 18,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      color: context.colors.onAccent,
+  Widget build(BuildContext context) => PressScale(
+    child: SizedBox(
+      height: AppSpacing.touch + 4,
+      child: FilledButton(
+        onPressed: enabled && !busy ? onPressed : null,
+        child: AnimatedSwitcher(
+          duration: AppMotion.fast,
+          child: busy
+              ? Row(
+                  key: const ValueKey('busy'),
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    SizedBox.square(
+                      dimension: 18,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: context.colors.onAccent,
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: AppSpacing.md),
-                  Text(busyLabel),
-                ],
-              )
-            : Text(label, key: ValueKey(label)),
+                    const SizedBox(width: AppSpacing.md),
+                    Text(busyLabel),
+                  ],
+                )
+              : Text(label, key: ValueKey(label)),
+        ),
       ),
     ),
   );

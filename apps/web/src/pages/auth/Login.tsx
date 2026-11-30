@@ -52,6 +52,9 @@ export function Login() {
             <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" autoFocus />
           </label>
           <PasswordField label="Password" value={password} onChange={setPassword} autoComplete="current-password" />
+          <Link className="auth-forgot" to="/forgot" state={{ from, email }}>
+            Forgot password?
+          </Link>
           {error && <p className="form-error" role="alert">{error}</p>}
           <button className="btn btn-primary btn-block" disabled={busy} aria-busy={busy}>
             {busy && <span className="spinner" aria-hidden="true" />}
