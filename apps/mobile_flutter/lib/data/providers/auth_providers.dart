@@ -1,11 +1,15 @@
+import 'dart:convert';
+
 import 'package:event_tree/core/analytics/analytics_events.dart';
 import 'package:event_tree/core/analytics/posthog_analytics.dart';
 import 'package:event_tree/core/auth/neon_auth_session.dart';
+import 'package:event_tree/core/config/env.dart';
 import 'package:event_tree/core/network/api_error.dart';
 import 'package:event_tree/data/models/me.dart';
 import 'package:event_tree/data/repositories/auth_repository.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 /// Who is signed in, if anyone.
 ///
@@ -39,6 +43,12 @@ class AuthState {
   /// Their email, for the Profile screen.
   String get email => identity?.email ?? me?.identity.email ?? '';
 }
+
+const String _pendingGoogleKey = 'google_pending_v1';
+
+/// Where Google sends the browser back to: a static page on the web
+/// app that hands the verifier to the app on `eventtree:///app/oauth`.
+String get googleReturnUrl => '${Env.apiBaseUrl}/app-oauth.html';
 
 /// Signing up, signing in, claiming a username and signing out.
 ///
@@ -90,6 +100,57 @@ class AuthController extends AsyncNotifier<AuthState> {
         .read(neonAuthSessionProvider)
         .resetPassword(email: email, otp: otp, password: password);
     await signIn(email: email, password: password);
+  }
+
+  /// Starts "Continue with Google" and returns the page to open.
+  ///
+  /// The challenge, and where to land after, are kept on the phone for
+  /// ten minutes in case Android closes the app while the browser is up.
+  Future<String> startGoogle({String? from, bool host = false}) async {
+    final start = await ref
+        .read(neonAuthSessionProvider)
+        .startSocial(provider: 'google', callbackUrl: googleReturnUrl);
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(
+      _pendingGoogleKey,
+      jsonEncode({
+        'challenge': start.challenge,
+        'from': from,
+        'host': host,
+        'at': DateTime.now().millisecondsSinceEpoch,
+      }),
+    );
+    return start.url;
+  }
+
+  /// Finishes "Continue with Google" with the [verifier] the browser
+  /// handed back. Returns where the person wanted to go, and whether
+  /// they asked for a page.
+  Future<({String? from, bool host})> finishGoogle(String verifier) async {
+    final prefs = await SharedPreferences.getInstance();
+    final raw = prefs.getString(_pendingGoogleKey);
+    await prefs.remove(_pendingGoogleKey);
+    final Object? decoded = raw == null ? null : jsonDecode(raw);
+    final pending = decoded is Map ? decoded : const <Object?, Object?>{};
+    final at = pending['at'];
+    final fresh =
+        at is int &&
+        DateTime.now().millisecondsSinceEpoch - at <
+            const Duration(minutes: 10).inMilliseconds;
+    final challenge = pending['challenge'];
+    if (!fresh || challenge is! String) {
+      throw const ApiError(
+        0,
+        'AUTH_ERROR',
+        'That Google sign-in has expired. Try again.',
+      );
+    }
+    await ref
+        .read(neonAuthSessionProvider)
+        .finishSocial(verifier: verifier, challenge: challenge);
+    await _reload();
+    final from = pending['from'];
+    return (from: from is String ? from : null, host: pending['host'] == true);
   }
 
   /// Signs in with an email and a password.

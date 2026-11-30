@@ -4,6 +4,7 @@ import { ApiError, EMAIL_NOT_VERIFIED } from "@event-tree/api-client";
 import { useAuth } from "../../auth/AuthContext";
 import { AuthShowcase } from "../../components/auth/AuthShowcase";
 import { VerifyEmailForm } from "../../components/auth/VerifyEmailForm";
+import { GoogleButton } from "../../components/auth/GoogleButton";
 import { Logo } from "../../components/brand/Logo";
 import { PasswordField } from "../../components/ui/PasswordField";
 
@@ -54,6 +55,7 @@ export function Join() {
           <form onSubmit={submit} className="auth-form">
             <h1>Keep your events</h1>
             <p>Save events and follow hosts. Only you can see them, in the app and on the web.</p>
+            <GoogleButton returnTo={from} />
             <label>
               Your name
               <input value={name} onChange={(e) => setName(e.target.value)} required maxLength={60} autoComplete="name" autoFocus />

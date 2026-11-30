@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io' show HttpHeaders;
 
 import 'package:dio/dio.dart';
 import 'package:event_tree/core/auth/session_store.dart';
@@ -137,6 +138,58 @@ class NeonAuthSession {
     );
   }
 
+  /// Starts signing in with Google.
+  ///
+  /// Returns the Google page to open in the browser, and the challenge
+  /// cookie that must come back with [finishSocial]. Google sends the
+  /// browser to [callbackUrl] with a one-time verifier on it.
+  Future<({String url, String challenge})> startSocial({
+    required String provider,
+    required String callbackUrl,
+  }) async {
+    var challenge = '';
+    final data = await _call(
+      'POST',
+      '/sign-in/social',
+      body: {
+        'provider': provider,
+        'callbackURL': callbackUrl,
+        'disableRedirect': true,
+      },
+      onCookies: (cookies) => challenge = [
+        for (final cookie in cookies)
+          if (cookie.contains('session_chall')) cookie.split(';').first,
+      ].join('; '),
+    );
+    final url = data?['url'];
+    if (url is! String || url.isEmpty || challenge.isEmpty) {
+      throw const ApiError(0, 'AUTH_ERROR', "Couldn't open Google sign-in.");
+    }
+    return (url: url, challenge: challenge);
+  }
+
+  /// Swaps the [verifier] Google's round trip ended with for a session.
+  Future<AuthUser> finishSocial({
+    required String verifier,
+    required String challenge,
+  }) async {
+    final data = await _call(
+      'GET',
+      '/get-session?neon_auth_session_verifier='
+          '${Uri.encodeQueryComponent(verifier)}',
+      cookie: challenge,
+    );
+    final user = data?['user'];
+    if (user is! Map || await _current() == null) {
+      throw const ApiError(
+        401,
+        'AUTH_ERROR',
+        'Google sign-in did not finish. Try again.',
+      );
+    }
+    return AuthUser.fromJson(_object(user));
+  }
+
   /// Signs in with an email and a password.
   Future<AuthUser> signIn({
     required String email,
@@ -234,11 +287,14 @@ class NeonAuthSession {
     String method,
     String endpoint, {
     Object? body,
+    String? cookie,
+    void Function(List<String> setCookies)? onCookies,
   }) async {
     final headers = <String, String>{
       'accept': 'application/json',
       authTransportHeader: 'session',
       if (body != null) 'content-type': 'application/json',
+      'cookie': ?cookie,
     };
     final session = await _current();
     if (session != null) headers[authSessionHeader] = session;
@@ -257,6 +313,7 @@ class NeonAuthSession {
           : mapped;
     }
 
+    onCookies?.call(response.headers[HttpHeaders.setCookieHeader] ?? const []);
     final next = response.headers.value(authSessionHeader);
     if (next != null) await _setSession(next);
 

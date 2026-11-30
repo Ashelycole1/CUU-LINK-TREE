@@ -18,6 +18,8 @@ interface AuthState {
   /** Checks the emailed code and signs the person in. */
   verifyEmail: (input: { email: string; otp: string }) => Promise<MeDTO>;
   resendCode: (email: string) => Promise<void>;
+  /** Sends the browser to Google; it comes back to `returnTo` (a path here) signed in. */
+  signInWithGoogle: (returnTo: string) => Promise<void>;
   /** Emails a code for setting a new password. Answers the same whether or not the address has an account. */
   sendResetCode: (email: string) => Promise<void>;
   /** Sets a new password with the emailed code, then signs in with it. */
@@ -136,6 +138,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await neon(() => emailOtp().sendVerificationOtp({ email, type: "email-verification" }), "Couldn't send a new code.");
   }, []);
 
+  const signInWithGoogle = useCallback(async (returnTo: string) => {
+    const callbackURL = new URL(returnTo, window.location.origin).href;
+    await neon(() => authClient.signIn.social({ provider: "google", callbackURL }), "Couldn't open Google sign-in.");
+  }, []);
+
   const sendResetCode = useCallback(async (email: string) => {
     await neon(() => forgetPassword().emailOtp({ email }), "Couldn't send a code.");
   }, []);
@@ -162,8 +169,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo(
-    () => ({ identity: me?.identity ?? null, user: me?.user ?? null, checking, signIn, signUp, verifyEmail, resendCode, sendResetCode, resetPassword, claim, logout }),
-    [me, checking, signIn, signUp, verifyEmail, resendCode, sendResetCode, resetPassword, claim, logout],
+    () => ({ identity: me?.identity ?? null, user: me?.user ?? null, checking, signIn, signUp, verifyEmail, resendCode, signInWithGoogle, sendResetCode, resetPassword, claim, logout }),
+    [me, checking, signIn, signUp, verifyEmail, resendCode, signInWithGoogle, sendResetCode, resetPassword, claim, logout],
   );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

@@ -79,3 +79,9 @@
   20%, 60% { transform: translateX(-6px); }
   40%, 80% { transform: translateX(6px); }
 }
+
+/* Continue with Google, and the "or with email" rule under it. */
+.btn-google { display: inline-flex; align-items: center; justify-content: center; gap: 12px; background: var(--surface); color: var(--text); border: 1px solid var(--border, rgba(127,127,127,.35)); font-weight: 700; }
+.btn-google:hover:not(:disabled) { border-color: var(--text); }
+.auth-or { display: flex; align-items: center; gap: 12px; color: var(--ink-3); font-size: 13px; font-weight: 600; }
+.auth-or::before, .auth-or::after { content: ""; flex: 1; height: 1px; background: var(--border, rgba(127,127,127,.3)); }

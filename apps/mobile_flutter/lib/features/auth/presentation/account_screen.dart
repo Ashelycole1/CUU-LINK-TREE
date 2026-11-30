@@ -10,12 +10,14 @@ import 'package:event_tree/core/widgets/app_logo.dart';
 import 'package:event_tree/core/widgets/entrance.dart';
 import 'package:event_tree/data/providers/auth_providers.dart';
 import 'package:event_tree/data/repositories/auth_repository.dart';
+import 'package:event_tree/features/auth/presentation/oauth_return_screen.dart';
 import 'package:event_tree/features/auth/presentation/widgets/password_checks.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 /// Which form the account screen shows.
 enum AccountMode {
@@ -68,6 +70,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
   final _handle = TextEditingController();
   bool _showPassword = false;
   bool _busy = false;
+  bool _googleBusy = false;
   String? _error;
   int _errors = 0;
   Timer? _checkTimer;
@@ -164,6 +167,29 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
     }
   }
 
+  /// Opens Google in the browser; the app picks up again at
+  /// `/app/oauth` when the browser hands back.
+  Future<void> _google() async {
+    setState(() {
+      _googleBusy = true;
+      _error = null;
+    });
+    try {
+      final url = await ref
+          .read(authProvider.notifier)
+          .startGoogle(from: _back, host: _joining && _host);
+      final opened = await launchUrl(
+        Uri.parse(url),
+        mode: LaunchMode.externalApplication,
+      );
+      if (!opened) _fail("Couldn't open the browser for Google sign-in.");
+    } on ApiError catch (error) {
+      if (mounted) _fail(error.message);
+    } finally {
+      if (mounted) setState(() => _googleBusy = false);
+    }
+  }
+
   Future<void> _logIn() async {
     await ref
         .read(authProvider.notifier)
@@ -241,6 +267,15 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
                 const SizedBox(height: AppSpacing.xl),
                 _ModeSwitch(mode: _mode, onChanged: _switchTo),
                 const SizedBox(height: AppSpacing.xl),
+                _GoogleButton(
+                  busy: _googleBusy,
+                  onPressed: _busy || _googleBusy
+                      ? null
+                      : () => unawaited(_google()),
+                ),
+                const SizedBox(height: AppSpacing.lg),
+                const _OrLine(),
+                const SizedBox(height: AppSpacing.lg),
                 ..._fields(context),
                 _Shake(key: ValueKey(_errors), child: _ErrorLine(_error)),
                 const SizedBox(height: AppSpacing.sm),
@@ -774,6 +809,74 @@ class _Shake extends StatelessWidget {
         child: child,
       ),
       child: child,
+    );
+  }
+}
+
+/// "Continue with Google": one tap, no password, no emailed code.
+class _GoogleButton extends StatelessWidget {
+  const new({required this.busy, required this.onPressed});
+
+  final bool busy;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) => PressScale(
+    child: SizedBox(
+      height: AppSpacing.touch + 4,
+      child: OutlinedButton(
+        onPressed: onPressed,
+        style: OutlinedButton.styleFrom(
+          backgroundColor: context.colors.surface,
+          side: BorderSide(color: context.colors.borderStrong),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            if (busy)
+              const SizedBox.square(
+                dimension: 18,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              )
+            else
+              const GoogleMark(),
+            const SizedBox(width: AppSpacing.md),
+            Flexible(
+              child: Text(
+                busy ? 'Opening Google…' : 'Continue with Google',
+                style: AppType.title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+/// A rule with "or" in the middle, between Google and the email form.
+class _OrLine extends StatelessWidget {
+  const new();
+
+  @override
+  Widget build(BuildContext context) {
+    final line = Expanded(
+      child: Divider(color: context.colors.border, height: 1),
+    );
+    return Row(
+      children: [
+        line,
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+          child: Text(
+            'or with email',
+            style: AppType.caption.copyWith(color: context.colors.textMuted),
+          ),
+        ),
+        line,
+      ],
     );
   }
 }

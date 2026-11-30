@@ -45,6 +45,7 @@ void main() {
       await pump(tester, const AccountScreen());
 
       expect(find.text('Welcome back'), findsOneWidget);
+      expect(find.text('Continue with Google'), findsOneWidget);
       expect(submit(tester).onPressed, isNull);
 
       await tester.enterText(find.widgetWithText(TextField, 'Email'), 'nope');
@@ -107,6 +108,11 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.textContaining("It's yours"), findsOneWidget);
+      await tester.scrollUntilVisible(
+        find.text('Create my page'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
       expect(find.text('Create my page'), findsOneWidget);
     });
 

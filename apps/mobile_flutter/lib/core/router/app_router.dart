@@ -4,6 +4,7 @@ import 'package:event_tree/core/analytics/posthog_analytics.dart';
 import 'package:event_tree/features/auth/presentation/account_screen.dart';
 import 'package:event_tree/features/auth/presentation/claim_username_screen.dart';
 import 'package:event_tree/features/auth/presentation/forgot_password_screen.dart';
+import 'package:event_tree/features/auth/presentation/oauth_return_screen.dart';
 import 'package:event_tree/features/auth/presentation/verify_email_screen.dart';
 import 'package:event_tree/features/auth/presentation/welcome_screen.dart';
 import 'package:event_tree/features/dashboard/presentation/dashboard_screen.dart';
@@ -58,6 +59,9 @@ abstract final class AppRoutes {
 
   /// Setting a new password with an emailed code. Takes `?email=`.
   static const String forgotPassword = '/app/forgot';
+
+  /// Where the browser hands back after Google sign-in.
+  static const String oauthReturn = '/app/oauth';
 
   /// Picking a handle, which creates the page (app only).
   static const String claimUsername = '/app/claim';
@@ -179,6 +183,12 @@ GoRouter buildAppRouter({
         builder: (context, state) => ForgotPasswordScreen(
           email: state.uri.queryParameters['email'],
           from: state.uri.queryParameters['from'],
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.oauthReturn,
+        builder: (context, state) => OAuthReturnScreen(
+          verifier: state.uri.queryParameters['verifier'] ?? '',
         ),
       ),
       GoRoute(

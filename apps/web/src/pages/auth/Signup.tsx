@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { Link, Navigate, useNavigate, useSearchParams } from "react-router-dom";
 import { ApiError, EMAIL_NOT_VERIFIED } from "@event-tree/api-client";
 import { useAuth } from "../../auth/AuthContext";
+import { GoogleButton } from "../../components/auth/GoogleButton";
 import { Logo } from "../../components/brand/Logo";
 import { AuthShowcase } from "../../components/auth/AuthShowcase";
 import { VerifyEmailForm } from "../../components/auth/VerifyEmailForm";
@@ -135,6 +136,7 @@ export function Signup() {
                 Change
               </button>
             </p>
+            <GoogleButton returnTo={`/signup?username=${encodeURIComponent(username.toLowerCase())}`} />
             <label>
               Page name
               <input value={displayName} onChange={(e) => setDisplayName(e.target.value)} placeholder="e.g. City Jazz Nights" maxLength={60} />

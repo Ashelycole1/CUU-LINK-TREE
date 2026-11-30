@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { ApiError, EMAIL_NOT_VERIFIED, type MeDTO } from "@event-tree/api-client";
 import { useAuth } from "../../auth/AuthContext";
+import { GoogleButton } from "../../components/auth/GoogleButton";
 import { Logo } from "../../components/brand/Logo";
 import { AuthShowcase } from "../../components/auth/AuthShowcase";
 import { VerifyEmailForm } from "../../components/auth/VerifyEmailForm";
@@ -47,6 +48,7 @@ export function Login() {
         <form onSubmit={submit} className="auth-form">
           <h1>Welcome back</h1>
           <p>{visitor ? "Log in to keep your saved events and the hosts you follow." : "Log in to edit your events and see who's looking."}</p>
+          <GoogleButton returnTo={from} />
           <label>
             Email
             <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" autoFocus />
