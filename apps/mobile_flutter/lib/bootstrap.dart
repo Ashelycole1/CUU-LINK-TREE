@@ -9,11 +9,13 @@ import 'package:event_tree/core/notifications/background_sync.dart';
 import 'package:event_tree/core/notifications/local_notification_service.dart';
 import 'package:event_tree/core/router/app_router.dart';
 import 'package:event_tree/core/widgets/friendly_error.dart';
+import 'package:event_tree/features/auth/presentation/welcome_screen.dart';
 import 'package:event_tree/features/updates/application/updates_providers.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_web_plugins/url_strategy.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 /// Where [reportError] sends crashes once analytics is up.
 ///
@@ -37,7 +39,15 @@ Future<void> bootstrap() async {
     // Web only: read `/explore`, `/gdg/...` from the path, as the web app
     // does, instead of Flutter's default `#/` URLs. No-op on Android/iOS.
     usePathUrlStrategy();
-    final container = ProviderContainer();
+    // A new phone opens on the welcome screen; read the flag before the
+    // first frame so it never flashes Discover first.
+    final prefs = await SharedPreferences.getInstance();
+    final container = ProviderContainer(
+      overrides: [
+        if (!(prefs.getBool(welcomeSeenKey) ?? false))
+          initialLocationProvider.overrideWithValue(AppRoutes.welcome),
+      ],
+    );
     runApp(
       UncontrolledProviderScope(
         container: container,

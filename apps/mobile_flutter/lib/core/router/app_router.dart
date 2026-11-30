@@ -1,10 +1,10 @@
 import 'package:event_tree/core/analytics/analytics.dart';
 import 'package:event_tree/core/analytics/analytics_observer.dart';
 import 'package:event_tree/core/analytics/posthog_analytics.dart';
+import 'package:event_tree/features/auth/presentation/account_screen.dart';
 import 'package:event_tree/features/auth/presentation/claim_username_screen.dart';
-import 'package:event_tree/features/auth/presentation/sign_in_screen.dart';
-import 'package:event_tree/features/auth/presentation/sign_up_screen.dart';
 import 'package:event_tree/features/auth/presentation/verify_email_screen.dart';
+import 'package:event_tree/features/auth/presentation/welcome_screen.dart';
 import 'package:event_tree/features/dashboard/presentation/dashboard_screen.dart';
 import 'package:event_tree/features/discover/presentation/discover_screen.dart';
 import 'package:event_tree/features/event/presentation/event_screen.dart';
@@ -63,6 +63,9 @@ abstract final class AppRoutes {
 
   /// The Updates inbox, opened from the bell on Discover (app only).
   static const String updates = '/app/updates';
+
+  /// The first screen on a new phone.
+  static const String welcome = '/app/welcome';
 
   /// Log in, then come back to [from] (a path inside the app).
   static String signInFrom(String from) =>
@@ -148,19 +151,28 @@ GoRouter buildAppRouter({
       GoRoute(
         path: AppRoutes.signIn,
         builder: (context, state) =>
-            SignInScreen(from: state.uri.queryParameters['from']),
+            AccountScreen(from: state.uri.queryParameters['from']),
       ),
       GoRoute(
         path: AppRoutes.signUp,
-        builder: (context, state) =>
-            SignUpScreen(from: state.uri.queryParameters['from']),
+        builder: (context, state) => AccountScreen(
+          mode: AccountMode.join,
+          from: state.uri.queryParameters['from'],
+          host: state.uri.queryParameters['host'] == '1',
+        ),
       ),
       GoRoute(
         path: AppRoutes.verifyEmail,
         builder: (context, state) => VerifyEmailScreen(
           email: state.uri.queryParameters['email'] ?? '',
           from: state.uri.queryParameters['from'],
+          claim: state.uri.queryParameters['claim'],
+          pageName: state.uri.queryParameters['name'],
         ),
+      ),
+      GoRoute(
+        path: AppRoutes.welcome,
+        builder: (context, state) => const WelcomeScreen(),
       ),
       GoRoute(
         path: AppRoutes.claimUsername,
@@ -194,7 +206,10 @@ GoRouter buildAppRouter({
 
 /// The one app-wide router.
 final appRouterProvider = Provider<GoRouter>((ref) {
-  final router = buildAppRouter(analytics: ref.watch(analyticsProvider));
+  final router = buildAppRouter(
+    initialLocation: ref.read(initialLocationProvider),
+    analytics: ref.watch(analyticsProvider),
+  );
   ref.onDispose(router.dispose);
   return router;
 });

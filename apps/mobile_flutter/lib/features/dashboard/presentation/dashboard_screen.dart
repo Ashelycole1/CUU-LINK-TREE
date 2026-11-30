@@ -204,18 +204,24 @@ class _NotAHost extends StatelessWidget {
     heading: 'Host your events',
     message:
         'Run your event page from your phone: post events, change how '
-        'the page looks and see how many people opened it. Finding and '
-        'saving events needs no account.',
+        'the page looks and see how many people opened it.',
     action: Column(
       mainAxisSize: MainAxisSize.min,
       children: [
         FilledButton(
-          onPressed: () => context.go(AppRoutes.signUp),
+          onPressed: () => unawaited(
+            context.push(
+              Uri(
+                path: AppRoutes.signUp,
+                queryParameters: {'host': '1'},
+              ).toString(),
+            ),
+          ),
           child: const Text('Create a page'),
         ),
         const SizedBox(height: AppSpacing.sm),
         TextButton(
-          onPressed: () => context.go(AppRoutes.signIn),
+          onPressed: () => unawaited(context.push(AppRoutes.signIn)),
           child: const Text('I already have one'),
         ),
       ],

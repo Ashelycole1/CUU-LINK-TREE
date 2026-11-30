@@ -4,6 +4,7 @@ import 'package:event_tree/core/router/app_router.dart';
 import 'package:event_tree/core/theme/theme_mode.dart';
 import 'package:event_tree/core/theme/tokens.dart';
 import 'package:event_tree/core/widgets/async_view.dart';
+import 'package:event_tree/core/widgets/brand_mark.dart';
 import 'package:event_tree/data/providers/auth_providers.dart';
 import 'package:event_tree/features/settings/presentation/widgets/activity_card.dart';
 import 'package:event_tree/features/settings/presentation/widgets/settings_tile.dart';
@@ -165,8 +166,7 @@ class _Account extends ConsumerWidget {
   }
 }
 
-/// Nobody is signed in: say what the app already does, then offer
-/// hosting.
+/// Nobody is signed in: what an account gives you, and the way in.
 class _SignedOut extends StatelessWidget {
   const new();
 
@@ -179,12 +179,14 @@ class _SignedOut extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Running something?', style: AppType.heading),
+            const BrandMark(size: 40),
+            const SizedBox(height: AppSpacing.md),
+            const Text('Make Event Tree yours', style: AppType.heading),
             const SizedBox(height: AppSpacing.xs),
             Text(
-              'Finding events, saving them and getting reminders needs no '
-              'account. Create one only if you want a page of your own to '
-              'post events on.',
+              'Log in to save events with reminders, follow hosts and keep '
+              'it all in step with the website. Hosting events? The same '
+              'account runs your page.',
               style: AppType.body.copyWith(color: context.colors.textMuted),
             ),
             const SizedBox(height: AppSpacing.lg),
@@ -192,14 +194,14 @@ class _SignedOut extends StatelessWidget {
               children: [
                 Expanded(
                   child: FilledButton(
-                    onPressed: () => context.go(AppRoutes.signUp),
-                    child: const Text('Create a page'),
+                    onPressed: () => unawaited(context.push(AppRoutes.signUp)),
+                    child: const Text('Create account'),
                   ),
                 ),
                 const SizedBox(width: AppSpacing.md),
                 Expanded(
                   child: OutlinedButton(
-                    onPressed: () => context.go(AppRoutes.signIn),
+                    onPressed: () => unawaited(context.push(AppRoutes.signIn)),
                     child: const Text('Log in'),
                   ),
                 ),
